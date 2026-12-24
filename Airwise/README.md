@@ -197,5 +197,4 @@ This function:
 - **Project**: AirWise – Smart Air Quality & Daily Activity Advisor
 - **Subject**: School Science Exhibition & Computer Science Informatics Practices
 - **Data Providers**: Open-Meteo Air Quality Open API & US EPA AQI Technical Assistance Guidelines
-#   A i r W i s e  
- 
+# AirWise

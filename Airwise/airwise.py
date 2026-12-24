@@ -238,9 +238,13 @@ time_windows_frame.pack(fill="x", padx=8)
 # ==========================================
 badge_styles = {
     "More favourable conditions": ("#eaf5ee", "#1d5736", "#c2e4cf"),
+    "Comparatively More Favourable": ("#eaf5ee", "#1d5736", "#c2e4cf"),
     "Use caution": ("#fbf3e6", "#825316", "#edd7b4"),
+    "Use Caution": ("#fbf3e6", "#825316", "#edd7b4"),
+    "Moderate Window": ("#fbf3e6", "#825316", "#edd7b4"),
     "Consider reducing or postponing outdoor activity": ("#fae8e8", "#912727", "#ecc5c5"),
     "Consider reducing outdoor activity": ("#fae8e8", "#912727", "#ecc5c5"),
+    "Consider Reducing Outdoor Exposure": ("#fae8e8", "#912727", "#ecc5c5"),
 }
 
 epa_category_styles = {
@@ -315,8 +319,8 @@ def update_gui(state):
         tk.Label(t_row, text=f"{adv['icon']} {adv['name']}", font=("Helvetica", 10, "bold"), bg="#ffffff", fg="#173224").pack(side="left")
         tk.Label(t_row, text=adv["window"], font=("Helvetica", 8, "bold"), bg="#fbf9f4", fg="#173224", padx=8, pady=2, bd=1, relief="solid").pack(side="right")
 
-        tk.Label(card, text=f"Expected Air: {adv['expected_conditions']}", font=("Helvetica", 8.5, "bold"), bg="#ffffff", fg="#244937").pack(anchor="w", padx=12)
-        tk.Label(card, text=f"Why Favourable: {adv['why']}", font=("Helvetica", 8.5), bg="#eff5f1", fg="#14241b", wraplength=660, justify="left", padx=8, pady=4).pack(fill="x", padx=12, pady=3)
+        tk.Label(card, text=f"Expected Air: {adv['expected_conditions']}", font=("Helvetica", 9, "bold"), bg="#ffffff", fg="#244937").pack(anchor="w", padx=12)
+        tk.Label(card, text=f"Why Favourable: {adv['why']}", font=("Helvetica", 9), bg="#eff5f1", fg="#14241b", wraplength=660, justify="left", padx=8, pady=4).pack(fill="x", padx=12, pady=3)
         tk.Label(card, text=f"Key Precautions: {adv['precautions']}", font=("Helvetica", 8), bg="#ffffff", fg="#576d61", wraplength=660, justify="left").pack(anchor="w", padx=12, pady=(1, 8))
 
     # 2. Update Current Activity Tab
@@ -336,16 +340,18 @@ def update_gui(state):
         tk.Label(t_row, text=rec["suitability"], font=("Helvetica", 8, "bold"), bg=bg_col, fg=fg_col, padx=10, pady=2, bd=1, relief="solid").pack(side="right")
 
         tk.Label(card, text=f"Guidance: {rec['advice']}", font=("Helvetica", 9, "bold"), bg="#eff5f1", fg="#14241b", wraplength=660, justify="left", padx=10, pady=5).pack(fill="x", padx=14, pady=3)
-        tk.Label(card, text=f"Why: {rec['reason']}", font=("Helvetica", 8.5), bg="#ffffff", fg="#576d61", wraplength=660, justify="left").pack(anchor="w", padx=14, pady=(2, 10))
+        tk.Label(card, text=f"Why: {rec['reason']}", font=("Helvetica", 9), bg="#ffffff", fg="#576d61", wraplength=660, justify="left").pack(anchor="w", padx=14, pady=(2, 10))
 
     # 3. Update 7-Day Trend Tab & Time Windows
     if os.path.exists(state["trend_graph_path"]):
         try:
             t_img = tk.PhotoImage(file=state["trend_graph_path"])
-            trend_img_label.config(image=t_img)
+            trend_img_label.config(image=t_img, text="")
             trend_img_label.image = t_img
-        except Exception as e:
-            trend_img_label.config(text=f"Trend record available. Observed: {state['aqi']} AQI.")
+        except Exception:
+            trend_img_label.config(image="", text=f"Trend record available. Observed: {state['aqi']} AQI.", font=("Helvetica", 8, "italic"), bg="#f6f8f6", fg="#576d61", padx=8, pady=6)
+    else:
+        trend_img_label.config(image="", text=f"📊 7-Day Trend: Observed today {state['aqi']} AQI.", font=("Helvetica", 8, "italic"), bg="#f6f8f6", fg="#576d61", padx=8, pady=6)
 
     for widget in time_windows_frame.winfo_children():
         widget.destroy()
@@ -357,13 +363,13 @@ def update_gui(state):
         w_top = tk.Frame(w_card, bg="#ffffff")
         w_top.pack(fill="x", padx=12, pady=(8, 3))
 
-        tk.Label(w_top, text=f"🌤️ {win['time']}", font=("Helvetica", 9.5, "bold"), bg="#ffffff", fg="#173224").pack(side="left")
+        tk.Label(w_top, text=f"🌤️ {win['time']}", font=("Helvetica", 10, "bold"), bg="#ffffff", fg="#173224").pack(side="left")
         
         bg_col, fg_col, bd_col = badge_styles.get(win["status"], ("#eaf5ee", "#1d5736", "#c2e4cf"))
         tk.Label(w_top, text=win["status"], font=("Helvetica", 8, "bold"), bg=bg_col, fg=fg_col, padx=8, pady=2, bd=1, relief="solid").pack(side="right")
 
-        tk.Label(w_card, text=f"Estimated: ~{win['aqi_estimate']} AQI", font=("Helvetica", 8.5, "bold"), bg="#ffffff", fg="#244937").pack(anchor="w", padx=12)
-        tk.Label(w_card, text=win["details"], font=("Helvetica", 8.5), bg="#ffffff", fg="#576d61", wraplength=660, justify="left").pack(anchor="w", padx=12, pady=(2, 8))
+        tk.Label(w_card, text=f"Estimated: {win['aqi_estimate']}", font=("Helvetica", 9, "bold"), bg="#ffffff", fg="#244937").pack(anchor="w", padx=12)
+        tk.Label(w_card, text=win["details"], font=("Helvetica", 9), bg="#ffffff", fg="#576d61", wraplength=660, justify="left").pack(anchor="w", padx=12, pady=(2, 8))
 
 def on_refresh_clicked():
     city = city_entry.get().strip()

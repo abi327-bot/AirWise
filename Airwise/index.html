@@ -91,10 +91,13 @@
                         <input 
                             type="text" 
                             id="cityInput" 
-                            placeholder="Search for any Weather / AQI info..." 
+                            list="citySuggestions"
+                            placeholder="Search any city, town, or location..." 
                             value="New Delhi" 
                             class="search-input-field"
+                            autocomplete="off"
                         >
+                        <datalist id="citySuggestions"></datalist>
                         <button type="submit" class="search-submit-btn">Search</button>
                     </form>
                     <button type="button" class="icon-action-btn" title="Alerts & Notifications">
@@ -444,109 +447,206 @@
             return { name: "Hazardous", badge: "badge-haz", icon: "🟤", desc: "Emergency conditions; avoid all outdoor exertion." };
         }
 
-        function renderForecastList(currentAqi) {
-            const steps = [
-                { offset: "+3 Hours", time: "Upcoming", factor: 0.95 },
-                { offset: "+6 Hours", time: "Evening Spike", factor: 1.15 },
-                { offset: "+12 Hours", time: "Tomorrow Morn", factor: 0.82 },
-                { offset: "+18 Hours", time: "Tomorrow Noon", factor: 0.96 }
-            ];
-
+        function renderForecastList(forecastPoints, currentAqi) {
             const container = document.getElementById("forecastTimelineRows");
             container.innerHTML = "";
-            steps.forEach(st => {
-                const estAqi = Math.max(15, Math.round(currentAqi * st.factor));
-                container.innerHTML += `
-                    <div class="forecast-item-row">
-                        <div class="forecast-row-left">
-                            <span>🌤️</span>
-                            <strong>~${estAqi} AQI</strong>
-                        </div>
-                        <div class="forecast-row-right">
-                            <span>${st.offset}</span>
-                            <strong style="color: var(--text-primary);">${st.time}</strong>
-                        </div>
-                    </div>
-                `;
+            const livePoints = Array.isArray(forecastPoints)
+                ? forecastPoints.filter(point => point && point.aqi !== null && point.aqi !== "" && Number.isFinite(Number(point.aqi)))
+                : [];
+            const rows = livePoints.length
+                ? livePoints.map(point => ({
+                    aqi: Math.round(Number(point.aqi)),
+                    offset: point.step_label || "Forecast",
+                    time: point.time_str || ""
+                }))
+                : [
+                    { offset: "+3 Hours", time: "Upcoming", factor: 0.95 },
+                    { offset: "+6 Hours", time: "Evening Spike", factor: 1.15 },
+                    { offset: "+12 Hours", time: "Tomorrow Morn", factor: 0.82 },
+                    { offset: "+18 Hours", time: "Tomorrow Noon", factor: 0.96 }
+                ].map(step => ({
+                    aqi: Math.max(15, Math.round(currentAqi * step.factor)),
+                    offset: step.offset,
+                    time: step.time
+                }));
+
+            rows.forEach(point => {
+                const row = document.createElement("div");
+                row.className = "forecast-item-row";
+
+                const left = document.createElement("div");
+                left.className = "forecast-row-left";
+                const icon = document.createElement("span");
+                icon.textContent = "🌤️";
+                const aqi = document.createElement("strong");
+                aqi.textContent = `~${point.aqi} AQI`;
+                left.append(icon, aqi);
+
+                const right = document.createElement("div");
+                right.className = "forecast-row-right";
+                const offset = document.createElement("span");
+                offset.textContent = point.offset;
+                const time = document.createElement("strong");
+                time.style.color = "var(--text-primary)";
+                time.textContent = point.time;
+                right.append(offset, time);
+
+                row.append(left, right);
+                container.append(row);
             });
 
-            const bestAqi = Math.max(20, Math.round(currentAqi * 0.82));
+            const bestAqi = Math.min(...rows.map(point => point.aqi));
             document.getElementById("cleanestWindowVal").innerText = `~${bestAqi} AQI`;
         }
 
-        function renderActivities(aqi) {
-            let walkSuit = aqi <= 50 ? "More favourable" : (aqi <= 150 ? "Use caution" : "Consider reducing");
-            let walkBadge = aqi <= 50 ? "suit-favourable" : (aqi <= 150 ? "suit-caution" : "suit-warning");
+        function renderActivities(aqi, recommendations) {
+            let activities = Array.isArray(recommendations)
+                ? recommendations.filter(item => item && item.name).map(item => ({
+                    name: item.name,
+                    icon: item.icon,
+                    suit: item.suitability,
+                    badge: {
+                        "badge-favourable": "suit-favourable",
+                        "badge-caution": "suit-caution",
+                        "badge-warning": "suit-warning"
+                    }[item.badge_class] || "suit-caution",
+                    advice: item.advice,
+                    reason: item.reason
+                }))
+                : [];
 
-            let runSuit = aqi <= 50 ? "More favourable" : (aqi <= 100 ? "Use caution" : "Consider postponing");
-            let runBadge = aqi <= 50 ? "suit-favourable" : (aqi <= 100 ? "suit-caution" : "suit-warning");
+            if (!activities.length) {
+                const walkSuit = aqi <= 50 ? "More favourable" : (aqi <= 150 ? "Use caution" : "Consider reducing");
+                const walkBadge = aqi <= 50 ? "suit-favourable" : (aqi <= 150 ? "suit-caution" : "suit-warning");
 
-            let cycSuit = aqi <= 50 ? "More favourable" : (aqi <= 100 ? "Use caution" : "Consider postponing");
-            let cycBadge = aqi <= 50 ? "suit-favourable" : (aqi <= 100 ? "suit-caution" : "suit-warning");
+                const runSuit = aqi <= 50 ? "More favourable" : (aqi <= 100 ? "Use caution" : "Consider postponing");
+                const runBadge = aqi <= 50 ? "suit-favourable" : (aqi <= 100 ? "suit-caution" : "suit-warning");
 
-            let garSuit = aqi <= 100 ? "More favourable" : (aqi <= 150 ? "Use caution" : "Consider reducing");
-            let garBadge = aqi <= 100 ? "suit-favourable" : (aqi <= 150 ? "suit-caution" : "suit-warning");
+                const cycSuit = aqi <= 50 ? "More favourable" : (aqi <= 100 ? "Use caution" : "Consider postponing");
+                const cycBadge = aqi <= 50 ? "suit-favourable" : (aqi <= 100 ? "suit-caution" : "suit-warning");
 
-            let traSuit = aqi <= 150 ? "More favourable" : "Use caution";
-            let traBadge = aqi <= 150 ? "suit-favourable" : "suit-caution";
+                const garSuit = aqi <= 100 ? "More favourable" : (aqi <= 150 ? "Use caution" : "Consider reducing");
+                const garBadge = aqi <= 100 ? "suit-favourable" : (aqi <= 150 ? "suit-caution" : "suit-warning");
 
-            let gamSuit = aqi <= 50 ? "More favourable" : (aqi <= 100 ? "Use caution" : "Consider postponing");
-            let gamBadge = aqi <= 50 ? "suit-favourable" : (aqi <= 100 ? "suit-caution" : "suit-warning");
+                const traSuit = aqi <= 150 ? "More favourable" : "Use caution";
+                const traBadge = aqi <= 150 ? "suit-favourable" : "suit-caution";
 
-            const activities = [
-                {
-                    name: "Walking", icon: "🚶", suit: walkSuit, badge: walkBadge,
-                    advice: aqi <= 50 ? "Great conditions for walking." : (aqi <= 150 ? "Keep to shaded parks." : "Keep walks brief or indoor."),
-                    reason: "Low respiration rate limits particulate dose."
-                },
-                {
-                    name: "Running", icon: "🏃", suit: runSuit, badge: runBadge,
-                    advice: aqi <= 50 ? "Optimal outdoor running." : (aqi <= 100 ? "Keep sessions moderate." : "Switch to treadmill workout."),
-                    reason: "High aerobic volume pulls particles deep into lungs."
-                },
-                {
-                    name: "Cycling", icon: "🚴", suit: cycSuit, badge: cycBadge,
-                    advice: aqi <= 50 ? "Pleasant cycling conditions." : (aqi <= 100 ? "Avoid heavy diesel roads." : "Postpone long commutes."),
-                    reason: "Close proximity to street-level vehicular exhaust."
-                },
-                {
-                    name: "Gardening", icon: "🌱", suit: garSuit, badge: garBadge,
-                    advice: aqi <= 100 ? "Safe for yard work." : (aqi <= 150 ? "Take routine indoor breaks." : "Postpone dusty yard work."),
-                    reason: "Light exertion keeps breathing rates steady."
-                },
-                {
-                    name: "Travelling", icon: "🚗", suit: traSuit, badge: traBadge,
-                    advice: aqi <= 150 ? "Safe for commuting." : "Keep vehicle cabin filters clean.",
-                    reason: "Enclosed cabin protects against immediate exhaust."
-                },
-                {
-                    name: "Outdoor Games", icon: "⚽", suit: gamSuit, badge: gamBadge,
-                    advice: aqi <= 50 ? "Ideal for team matches." : (aqi <= 100 ? "Rotate players frequently." : "Move practice to indoor sports hall."),
-                    reason: "Sustained sprinting elevates minute air intake."
-                }
-            ];
+                const gamSuit = aqi <= 50 ? "More favourable" : (aqi <= 100 ? "Use caution" : "Consider postponing");
+                const gamBadge = aqi <= 50 ? "suit-favourable" : (aqi <= 100 ? "suit-caution" : "suit-warning");
+
+                activities = [
+                    {
+                        name: "Walking", icon: "🚶", suit: walkSuit, badge: walkBadge,
+                        advice: aqi <= 50 ? "Great conditions for walking." : (aqi <= 150 ? "Keep to shaded parks." : "Keep walks brief or indoor."),
+                        reason: "Low respiration rate limits particulate dose."
+                    },
+                    {
+                        name: "Running", icon: "🏃", suit: runSuit, badge: runBadge,
+                        advice: aqi <= 50 ? "Optimal outdoor running." : (aqi <= 100 ? "Keep sessions moderate." : "Switch to treadmill workout."),
+                        reason: "High aerobic volume pulls particles deep into lungs."
+                    },
+                    {
+                        name: "Cycling", icon: "🚴", suit: cycSuit, badge: cycBadge,
+                        advice: aqi <= 50 ? "Pleasant cycling conditions." : (aqi <= 100 ? "Avoid heavy diesel roads." : "Postpone long commutes."),
+                        reason: "Close proximity to street-level vehicular exhaust."
+                    },
+                    {
+                        name: "Gardening", icon: "🌱", suit: garSuit, badge: garBadge,
+                        advice: aqi <= 100 ? "Safe for yard work." : (aqi <= 150 ? "Take routine indoor breaks." : "Postpone dusty yard work."),
+                        reason: "Light exertion keeps breathing rates steady."
+                    },
+                    {
+                        name: "Travelling", icon: "🚗", suit: traSuit, badge: traBadge,
+                        advice: aqi <= 150 ? "Safe for commuting." : "Keep vehicle cabin filters clean.",
+                        reason: "Enclosed cabin protects against immediate exhaust."
+                    },
+                    {
+                        name: "Outdoor Games", icon: "⚽", suit: gamSuit, badge: gamBadge,
+                        advice: aqi <= 50 ? "Ideal for team matches." : (aqi <= 100 ? "Rotate players frequently." : "Move practice to indoor sports hall."),
+                        reason: "Sustained sprinting elevates minute air intake."
+                    }
+                ];
+            }
 
             const shelf = document.getElementById("activitiesShelf");
             shelf.innerHTML = "";
             activities.forEach(act => {
-                shelf.innerHTML += `
-                    <div class="shelf-activity-card">
-                        <div class="shelf-card-icon">${act.icon}</div>
-                        <div class="shelf-card-name">${act.name}</div>
-                        <span class="shelf-suitability-pill ${act.badge}">${act.suit}</span>
-                        <div class="shelf-card-advice">${act.advice}</div>
-                        <div class="shelf-card-reason"><strong>Why:</strong> ${act.reason}</div>
-                    </div>
-                `;
+                const card = document.createElement("div");
+                card.className = "shelf-activity-card";
+
+                const icon = document.createElement("div");
+                icon.className = "shelf-card-icon";
+                icon.textContent = act.icon || "";
+
+                const name = document.createElement("div");
+                name.className = "shelf-card-name";
+                name.textContent = act.name || "";
+
+                const suitability = document.createElement("span");
+                suitability.className = `shelf-suitability-pill ${act.badge}`;
+                suitability.textContent = act.suit || "";
+
+                const advice = document.createElement("div");
+                advice.className = "shelf-card-advice";
+                advice.textContent = act.advice || "";
+
+                const reason = document.createElement("div");
+                reason.className = "shelf-card-reason";
+                const why = document.createElement("strong");
+                why.textContent = "Why: ";
+                reason.append(why, document.createTextNode(act.reason || ""));
+
+                card.append(icon, name, suitability, advice, reason);
+                shelf.append(card);
             });
         }
 
-        function updateCityData() {
-            const input = document.getElementById("cityInput").value.trim().toLowerCase();
-            const data = cityDataCache[input] || {
-                aqi: 145, pm25: 52.4, pm10: 94.0, temp: 26.5, hum: 55, display: input.toUpperCase()
-            };
+        async function updateCityData() {
+            const rawInput = document.getElementById("cityInput").value.trim() || "New Delhi";
+            const input = rawInput.toLowerCase();
 
+            // Update header date card dynamically
+            const now = new Date();
+            const dayNumEl = document.querySelector(".date-big-number");
+            const dayNameEl = document.querySelector(".date-day-label strong");
+            const monthNameEl = document.querySelector(".date-day-label span");
+            if (dayNumEl && dayNameEl && monthNameEl) {
+                dayNumEl.innerText = String(now.getDate()).padStart(2, "0");
+                dayNameEl.innerText = now.toLocaleDateString(undefined, { weekday: "long" }) + ".";
+                monthNameEl.innerText = now.toLocaleDateString(undefined, { month: "long" });
+            }
+
+            let data = null;
+            let liveState = null;
+
+            if (window.location.protocol.startsWith("http")) {
+                try {
+                    const resp = await fetch("/api/state?city=" + encodeURIComponent(rawInput));
+                    if (resp.ok) {
+                        liveState = await resp.json();
+                        data = {
+                            aqi: liveState.aqi,
+                            pm25: liveState.pm25,
+                            pm10: liveState.pm10,
+                            temp: liveState.temperature,
+                            hum: liveState.humidity,
+                            display: liveState.city,
+                            statusLabel: liveState.status_label,
+                            timestamp: liveState.timestamp
+                        };
+                    }
+                } catch (err) {
+                    // Fall back to offline cache below
+                }
+            }
+
+            if (!data) {
+                data = cityDataCache[input] || {
+                    aqi: 145, pm25: 52.4, pm10: 94.0, temp: 26.5, hum: 55, display: rawInput.toUpperCase()
+                };
+            }
+
+            document.getElementById("statusLabel").innerText = data.statusLabel || "🟢 Standalone Simulation";
             document.getElementById("heroCityName").innerText = data.display;
             document.getElementById("locationLabel").innerText = data.display;
             document.getElementById("aqiNumber").innerText = data.aqi;
@@ -557,19 +657,36 @@
             document.getElementById("mapHum").innerText = data.hum + "%";
 
             const cat = getCategory(data.aqi);
-            document.getElementById("categoryText").innerText = cat.name;
+            document.getElementById("categoryText").innerText = liveState ? liveState.category : cat.name;
             document.getElementById("catIcon").innerText = cat.icon;
-            document.getElementById("conditionPrompt").innerText = cat.desc;
+            document.getElementById("conditionPrompt").innerText = liveState ? liveState.category_desc : cat.desc;
 
             const pill = document.getElementById("statusPill");
             pill.className = "aqi-pill-badge " + cat.badge;
 
-            const d = new Date();
-            document.getElementById("timestampText").innerText = d.toLocaleDateString() + " " + d.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            document.getElementById("timestampText").innerText = data.timestamp || (now.toLocaleDateString() + " " + now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}));
 
-            renderForecastList(data.aqi);
-            renderActivities(data.aqi);
+            renderForecastList(liveState && liveState.forecast && liveState.forecast.points, data.aqi);
+            renderActivities(data.aqi, liveState && liveState.current_recommendations);
         }
+
+        let searchTimer = null;
+        document.getElementById("cityInput").addEventListener("input", (e) => {
+            const q = e.target.value.trim();
+            if (!window.location.protocol.startsWith("http") || q.length < 2) return;
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(async () => {
+                try {
+                    const resp = await fetch("/api/search?q=" + encodeURIComponent(q));
+                    if (!resp.ok) return;
+                    const payload = await resp.json();
+                    const dl = document.getElementById("citySuggestions");
+                    dl.innerHTML = (payload.results || [])
+                        .map(item => `<option value="${item.label.replace(/"/g, '&quot;')}"></option>`)
+                        .join("");
+                } catch (err) {}
+            }, 250);
+        });
 
         updateCityData();
     </script>

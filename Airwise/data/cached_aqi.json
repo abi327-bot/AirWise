@@ -1,0 +1,74 @@
+{
+  "city": "Austin, Texas, United States",
+  "raw_city_input": "Austin, TX",
+  "aqi": 24,
+  "category": "Good",
+  "category_badge": "badge-favourable",
+  "category_desc": "Air quality is satisfactory with minimal exposure risk for general outdoor movement.",
+  "pm25": 9.7,
+  "pm10": 11.8,
+  "temperature": 2.2,
+  "humidity": 60,
+  "timestamp": "2026-12-24 20:22",
+  "scale": "US EPA AQI Standard (0\u2013500)",
+  "source": "Open-Meteo Global Environmental Monitors",
+  "status_type": "live",
+  "status_label": "\ud83d\udfe2 Live Data",
+  "is_live": true,
+  "error_message": null,
+  "forecast": {
+    "points": [
+      {
+        "step_label": "In 3 Hours",
+        "time_str": "Thu 11:00 AM",
+        "aqi": 27,
+        "category": "Good",
+        "badge_class": "badge-favourable",
+        "hours_ahead": 3
+      },
+      {
+        "step_label": "In 6 Hours (Evening)",
+        "time_str": "Thu 02:00 PM",
+        "aqi": 31,
+        "category": "Good",
+        "badge_class": "badge-favourable",
+        "hours_ahead": 6
+      },
+      {
+        "step_label": "In 9 Hours",
+        "time_str": "Thu 05:00 PM",
+        "aqi": 34,
+        "category": "Good",
+        "badge_class": "badge-favourable",
+        "hours_ahead": 9
+      },
+      {
+        "step_label": "In 12 Hours (Morning)",
+        "time_str": "Thu 08:00 PM",
+        "aqi": 35,
+        "category": "Good",
+        "badge_class": "badge-favourable",
+        "hours_ahead": 12
+      },
+      {
+        "step_label": "In 18 Hours",
+        "time_str": "Fri 02:00 AM",
+        "aqi": 39,
+        "category": "Good",
+        "badge_class": "badge-favourable",
+        "hours_ahead": 18
+      },
+      {
+        "step_label": "In 24 Hours",
+        "time_str": "Fri 08:00 AM",
+        "aqi": 45,
+        "category": "Good",
+        "badge_class": "badge-favourable",
+        "hours_ahead": 24
+      }
+    ],
+    "source": "Open-Meteo CAMS Atmospheric Chemistry Numerical Forecast",
+    "is_forecast_live": true,
+    "summary": "Air quality is forecast to reach a comparatively cleaner window of ~27 AQI (Thu 11:00 AM), with higher pollution peaks expected around Fri 08:00 AM (~45 AQI)."
+  }
+}

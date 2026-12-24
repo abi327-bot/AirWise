@@ -17,6 +17,7 @@ Responsibilities:
 import os
 import json
 import datetime
+import urllib.parse
 
 # Safe import for requests with built-in standard library urllib fallback
 try:
@@ -25,7 +26,6 @@ try:
 except ImportError:
     HAS_REQUESTS = False
     import urllib.request
-    import urllib.parse
 
 # Safe import for Matplotlib
 try:
@@ -43,6 +43,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 DATA_DIR = os.path.join(BASE_DIR, "data")
 CACHE_FILE_PATH = os.path.join(DATA_DIR, "cached_aqi.json")
+CACHE_TTL_SECONDS = 300
 
 DEFAULT_CITY = os.getenv("AIRWISE_CITY", "New Delhi")
 API_KEY = os.getenv("AIRWISE_API_KEY", "")
@@ -96,36 +97,186 @@ def get_aqi_category(aqi_val):
 # ==========================================
 # 3. GEOCODING & API RETRIEVAL
 # ==========================================
-def geocode_city(city_name):
-    """Finds latitude & longitude for a city name."""
-    clean = city_name.strip().lower()
+_GEOCODE_CACHE = {}
+
+_COUNTRY_ALIASES = {
+    "usa": "united states",
+    "us": "united states",
+    "u.s.": "united states",
+    "u.s.a.": "united states",
+    "uk": "united kingdom",
+    "u.k.": "united kingdom",
+    "uae": "united arab emirates",
+}
+
+
+def _http_get_json(url, timeout=6, headers=None):
+    """Fetches JSON over HTTP using requests if available, else urllib."""
+    req_headers = {"User-Agent": "AirWise/1.0 (Environmental Dashboard)"}
+    if headers:
+        req_headers.update(headers)
+    if HAS_REQUESTS:
+        r = requests.get(url, timeout=timeout, headers=req_headers)
+        r.raise_for_status()
+        return r.json()
+    req = urllib.request.Request(url, headers=req_headers)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def _format_open_meteo_display(res, fallback_name=""):
+    """Formats an Open-Meteo geocoding result into a clean display label."""
+    name = res.get("name") or fallback_name
+    admin1 = res.get("admin1")
+    country = res.get("country")
+    parts = [name]
+    if admin1 and admin1.lower() != name.lower():
+        parts.append(admin1)
+    if country:
+        parts.append(country)
+    return ", ".join(parts)
+
+
+def _pick_best_geocode_result(results, hint_tokens):
+    """Picks the best matching geocoding result given optional state/country hints."""
+    if not results:
+        return None
+    if not hint_tokens:
+        return results[0]
+
+    normalized_hints = [_COUNTRY_ALIASES.get(t, t) for t in hint_tokens]
+    best_res = results[0]
+    best_score = -1
+    for res in results:
+        haystack = " ".join(
+            str(res.get(k, "")).lower()
+            for k in ("name", "admin1", "admin2", "country", "country_code")
+        )
+        score = sum(1 for h in normalized_hints if h and h in haystack)
+        if score > best_score:
+            best_score = score
+            best_res = res
+    return best_res
+
+
+def _query_open_meteo_geocode(query, count=5):
+    url = (
+        f"https://geocoding-api.open-meteo.com/v1/search?"
+        f"name={urllib.parse.quote(query)}&count={count}&language=en&format=json"
+    )
+    data = _http_get_json(url, timeout=6)
+    return data.get("results") or []
+
+
+def _nominatim_geocode(query):
+    """Fallback geocoder via OpenStreetMap Nominatim for addresses, postcodes, and localities."""
+    url = (
+        f"https://nominatim.openstreetmap.org/search?"
+        f"q={urllib.parse.quote(query)}&format=json&limit=1&addressdetails=1"
+    )
+    results = _http_get_json(url, timeout=6)
+    if results:
+        res = results[0]
+        lat = float(res["lat"])
+        lon = float(res["lon"])
+        addr = res.get("address", {})
+        place = (
+            addr.get("city")
+            or addr.get("town")
+            or addr.get("village")
+            or addr.get("suburb")
+            or res.get("name")
+            or query.strip().title()
+        )
+        country = addr.get("country", "")
+        display = f"{place}, {country}" if country else place
+        return lat, lon, display
+    return None
+
+
+def geocode_location(city_name):
+    """
+    Finds (latitude, longitude, display_name, found) for any city, town, or locality.
+    Handles comma-separated queries (e.g. 'New York, USA'), country aliases,
+    and falls back to OpenStreetMap Nominatim if Open-Meteo returns no match.
+    """
+    raw = (city_name or "").strip()
+    if not raw:
+        lat, lon, display = CITY_COORDINATES["new delhi"]
+        return lat, lon, display, True
+
+    clean = raw.lower()
+    if clean in _GEOCODE_CACHE:
+        return _GEOCODE_CACHE[clean]
+
     if clean in CITY_COORDINATES:
         lat, lon, display = CITY_COORDINATES[clean]
-        return lat, lon, display
+        result = (lat, lon, display, True)
+        _GEOCODE_CACHE[clean] = result
+        return result
+
+    parts = [p.strip() for p in raw.split(",") if p.strip()]
+    primary = parts[0] if parts else raw
+    hint_tokens = [p.lower() for p in parts[1:]]
 
     try:
-        url = (
-            f"https://geocoding-api.open-meteo.com/v1/search?name={urllib.parse.quote(city_name)}&count=1&language=en&format=json"
-            if not HAS_REQUESTS else
-            f"https://geocoding-api.open-meteo.com/v1/search?name={city_name}&count=1&language=en&format=json"
-        )
-        if HAS_REQUESTS:
-            r = requests.get(url, timeout=4)
-            data = r.json()
-        else:
-            with urllib.request.urlopen(url, timeout=4) as req:
-                data = json.loads(req.read().decode("utf-8"))
+        results = _query_open_meteo_geocode(raw, count=5)
+        if not results and len(parts) > 1:
+            results = _query_open_meteo_geocode(primary, count=8)
 
-        if "results" in data and len(data["results"]) > 0:
-            res = data["results"][0]
-            lat = res["latitude"]
-            lon = res["longitude"]
-            display = f"{res.get('name', city_name)}, {res.get('country', '')}"
-            return lat, lon, display
+        if results:
+            best = _pick_best_geocode_result(results, hint_tokens)
+            lat = float(best["latitude"])
+            lon = float(best["longitude"])
+            display = _format_open_meteo_display(best, primary)
+            result = (lat, lon, display, True)
+            _GEOCODE_CACHE[clean] = result
+            return result
     except Exception:
         pass
 
-    return 28.6139, 77.2090, f"{city_name.title()} (Estimated)"
+    try:
+        nom = _nominatim_geocode(raw)
+        if nom:
+            lat, lon, display = nom
+            result = (lat, lon, display, True)
+            _GEOCODE_CACHE[clean] = result
+            return result
+    except Exception:
+        pass
+
+    return 28.6139, 77.2090, f"{raw.title()} (Location Not Found)", False
+
+
+def geocode_city(city_name):
+    """Backwards-compatible wrapper returning (lat, lon, display_name)."""
+    lat, lon, display, _ = geocode_location(city_name)
+    return lat, lon, display
+
+
+def search_locations(query, limit=6):
+    """Returns a list of matching location suggestions for autocomplete."""
+    raw = (query or "").strip()
+    if len(raw) < 2:
+        return []
+    try:
+        results = _query_open_meteo_geocode(raw, count=limit)
+        if not results and "," in raw:
+            results = _query_open_meteo_geocode(raw.split(",")[0].strip(), count=limit)
+        suggestions = []
+        seen = set()
+        for res in results:
+            label = _format_open_meteo_display(res)
+            if label not in seen:
+                seen.add(label)
+                suggestions.append({
+                    "label": label,
+                    "lat": res.get("latitude"),
+                    "lon": res.get("longitude"),
+                })
+        return suggestions
+    except Exception:
+        return []
 
 def compute_statistical_forecast(current_aqi):
     """
@@ -174,8 +325,11 @@ def extract_api_forecast(aq_data, current_aqi):
         if not times or not aqis:
             return compute_statistical_forecast(current_aqi)
 
-        now = datetime.datetime.now()
-        now_iso = now.strftime("%Y-%m-%dT%H:00")
+        current_time = aq_data.get("current", {}).get("time")
+        if current_time:
+            now_iso = current_time[:13] + ":00"
+        else:
+            now_iso = datetime.datetime.now().strftime("%Y-%m-%dT%H:00")
 
         start_idx = 0
         for i, t in enumerate(times):
@@ -227,13 +381,20 @@ def extract_api_forecast(aq_data, current_aqi):
 
     return compute_statistical_forecast(current_aqi)
 
-def fetch_live_aqi(city=None):
+def fetch_live_aqi(city=None, force_refresh=False):
     """
     Retrieves live air quality, weather, and forecast from Open-Meteo.
     Includes caching and transparent provenance tracking.
     """
     target_city = city if city and city.strip() else DEFAULT_CITY
-    lat, lon, display_name = geocode_city(target_city)
+    cached = load_cache()
+    if not force_refresh and _is_recent_cache_for_city(cached, target_city):
+        cached["status_type"] = "cached"
+        cached["status_label"] = "🟡 Cached / Recently Updated"
+        cached["is_live"] = False
+        return cached
+
+    lat, lon, display_name, location_found = geocode_location(target_city)
 
     api_url = (
         f"https://air-quality-api.open-meteo.com/v1/air-quality?"
@@ -247,25 +408,23 @@ def fetch_live_aqi(city=None):
     now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
 
     try:
-        if HAS_REQUESTS:
-            aq_resp = requests.get(api_url, timeout=5)
-            aq_data = aq_resp.json()
-            w_resp = requests.get(weather_url, timeout=5)
-            w_data = w_resp.json()
-        else:
-            with urllib.request.urlopen(api_url, timeout=5) as resp:
-                aq_data = json.loads(resp.read().decode("utf-8"))
-            with urllib.request.urlopen(weather_url, timeout=5) as resp:
-                w_data = json.loads(resp.read().decode("utf-8"))
+        aq_data = _http_get_json(api_url, timeout=10)
+        w_data = _http_get_json(weather_url, timeout=10)
 
         current_aq = aq_data.get("current", {})
         current_w = w_data.get("current", {})
 
-        aqi_val = int(current_aq.get("us_aqi", 145))
-        pm25_val = round(float(current_aq.get("pm2_5", 52.4)), 1)
-        pm10_val = round(float(current_aq.get("pm10", 94.0)), 1)
-        temp_val = round(float(current_w.get("temperature_2m", 26.5)), 1)
-        hum_val = round(float(current_w.get("relative_humidity_2m", 54)), 0)
+        raw_aqi = current_aq.get("us_aqi")
+        raw_pm25 = current_aq.get("pm2_5")
+        raw_pm10 = current_aq.get("pm10")
+        raw_temp = current_w.get("temperature_2m")
+        raw_hum = current_w.get("relative_humidity_2m")
+
+        aqi_val = int(raw_aqi if raw_aqi is not None else 145)
+        pm25_val = round(float(raw_pm25 if raw_pm25 is not None else 52.4), 1)
+        pm10_val = round(float(raw_pm10 if raw_pm10 is not None else 94.0), 1)
+        temp_val = round(float(raw_temp if raw_temp is not None else 26.5), 1)
+        hum_val = round(float(raw_hum if raw_hum is not None else 54), 0)
 
         category, badge_class, color, desc = get_aqi_category(aqi_val)
         forecast_info = extract_api_forecast(aq_data, aqi_val)
@@ -284,20 +443,20 @@ def fetch_live_aqi(city=None):
             "timestamp": now_str,
             "scale": AQI_SCALE_NAME,
             "source": API_PROVIDER_NAME,
-            "status_type": "live",
-            "status_label": "🟢 Live Data",
-            "is_live": True,
-            "error_message": None,
+            "status_type": "live" if location_found else "sample",
+            "status_label": "🟢 Live Data" if location_found else "⚠️ Location Not Found",
+            "is_live": location_found,
+            "error_message": None if location_found else f"Could not find '{target_city}'. Showing fallback coordinates.",
             "forecast": forecast_info
         }
 
-        save_cache(live_result)
+        if location_found:
+            save_cache(live_result)
         return live_result
 
     except Exception as err:
         print(f"[AirWise Core] Live API error: {err}")
-        cached = load_cache()
-        if cached:
+        if _cache_matches_city(cached, target_city):
             cached["status_type"] = "cached"
             cached["status_label"] = "🟡 Cached / Offline"
             cached["is_live"] = False
@@ -338,6 +497,30 @@ def save_cache(data):
             json.dump(data, f, indent=2)
     except Exception as e:
         print(f"Cache write note: {e}")
+
+
+def _cache_matches_city(data, city):
+    """Checks whether a saved reading belongs to the requested city."""
+    cached_city = data.get("raw_city_input") if isinstance(data, dict) else None
+    return bool(
+        cached_city
+        and str(cached_city).strip().casefold() == str(city).strip().casefold()
+    )
+
+
+def _is_recent_cache_for_city(data, city):
+    """Checks whether the requested city's saved reading is still fresh."""
+    if not _cache_matches_city(data, city):
+        return False
+
+    try:
+        cached_at = datetime.datetime.strptime(data["timestamp"], "%Y-%m-%d %H:%M")
+    except (KeyError, TypeError, ValueError):
+        return False
+
+    age = datetime.datetime.now() - cached_at
+    return datetime.timedelta(0) <= age <= datetime.timedelta(seconds=CACHE_TTL_SECONDS)
+
 
 def load_cache():
     """Reads verified data from disk."""
@@ -709,7 +892,7 @@ def get_airwise_state(city=None, force_refresh=False):
             target_city = DEFAULT_CITY
 
     # Retrieve live/cached reading
-    data = fetch_live_aqi(target_city)
+    data = fetch_live_aqi(target_city, force_refresh=force_refresh)
 
     # Calculate synchronized activity guidance
     current_recs = calculate_recommendations(data["aqi"], data["pm25"])
