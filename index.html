@@ -1,0 +1,1079 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AirWise Navigator — Smart Air Quality & Daily Activity Advisor</title>
+    <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+
+    <div class="app-layout">
+
+        <!-- 1. Left Vertical Sidebar Dock -->
+        <aside class="sidebar-dock">
+            <a href="#" class="dock-logo" title="AirWise Dashboard">
+                🍃
+            </a>
+            <div class="dock-menu">
+                <a href="#dashboard" class="dock-item active" title="Dashboard">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                </a>
+                <a href="#activities" class="dock-item" title="Activity Recommendations">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 20V10"></path>
+                        <path d="M12 20V4"></path>
+                        <path d="M6 20v-6"></path>
+                    </svg>
+                </a>
+                <a href="#forecast" class="dock-item" title="24-Hour Forecast">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                </a>
+                <a href="#analytics" class="dock-item" title="Analytics & Trends">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="20" x2="18" y2="10"></line>
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                    </svg>
+                </a>
+                <a href="#settings" class="dock-item" title="Settings">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </a>
+            </div>
+            <div class="dock-bottom">
+                <a href="#info" class="dock-item" title="Documentation & Info">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                </a>
+                <div class="dock-avatar" title="Student Researcher">
+                    🌱
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Dashboard Canvas -->
+        <main class="main-canvas" id="dashboard">
+
+            <!-- 2. Top Header Bar -->
+            <header class="top-header">
+                <div class="header-left-group">
+                    <div class="brand-text-block">
+                        <div class="brand-dot-matrix">
+                            <span></span><span></span><span></span>
+                            <span></span><span></span><span></span>
+                            <span></span><span></span><span></span>
+                        </div>
+                        <h1 class="brand-title">AQI Navigator</h1>
+                    </div>
+                    <div class="header-status-pill">
+                        <span class="pulse-dot"></span>
+                        <span id="statusLabel">🟢 Standalone Simulation</span>
+                    </div>
+                    <span id="sensitivityModeBadge" class="sensitivity-mode-pill" hidden></span>
+                </div>
+
+                <div class="header-right-group">
+                    <form id="cityForm" onsubmit="event.preventDefault(); updateCityData(true);" class="search-pill-box">
+                        <span class="search-icon-symbol">🔍</span>
+                        <input 
+                            type="text" 
+                            id="cityInput" 
+                            list="citySuggestions"
+                            placeholder="Search any city, town, or location..." 
+                            value="New Delhi" 
+                            class="search-input-field"
+                            autocomplete="off"
+                        >
+                        <datalist id="citySuggestions"></datalist>
+                        <button type="submit" class="search-submit-btn">Search</button>
+                    </form>
+                    <nav id="accountNavigation" class="account-navigation" aria-label="Account" hidden></nav>
+                    <button type="button" class="icon-action-btn" id="refreshDataButton" title="Force refresh live data" aria-label="Force refresh live data">
+                        🔄
+                    </button>
+                    <button type="button" class="icon-action-btn" id="alertsButton" title="Air quality alert" aria-label="Show air quality alert">
+                        🔔
+                    </button>
+                    <button type="button" class="icon-action-btn" id="viewOptionsButton" title="Toggle compact dashboard" aria-label="Toggle compact dashboard" aria-pressed="false">
+                        ☰
+                    </button>
+                </div>
+            </header>
+            <div id="dashboardNotice" class="dashboard-notice" role="status" aria-live="polite" hidden></div>
+
+            <!-- 3. Hero Action & Greeting Row -->
+            <section class="hero-action-row">
+                <!-- Date & Action Card -->
+                <div class="date-action-card">
+                    <div style="display: flex; align-items: center;">
+                        <span class="date-big-number">--</span>
+                        <div class="date-day-label">
+                            <strong>Loading…</strong>
+                            <span>--</span>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-today-air" onclick="document.getElementById('activities').scrollIntoView({behavior: 'smooth'})">
+                        <span>Show Today's Air</span>
+                        <span>→</span>
+                    </button>
+                </div>
+
+                <!-- Conversational Forecast Greeting Card -->
+                <div class="forecast-greeting-card">
+                    <div class="greeting-text-wrap">
+                        <h2>
+                            <span>Hey, Need a Forecast?</span>
+                            <span>☁️</span>
+                        </h2>
+                        <p>Air quality insights and activity guidance for <strong id="heroCityName">New Delhi</strong>!</p>
+                    </div>
+                    <button type="button" class="greeting-voice-btn" id="voiceSearchButton" title="Search by voice" aria-label="Search by voice">
+                        🎙️
+                    </button>
+                </div>
+            </section>
+
+            <!-- 4. Middle 4-Card Modular Grid -->
+            <section class="modular-quad-grid">
+
+                <!-- Card 1: Current Weather & AQI Card -->
+                <div class="quad-card card-aqi-weather">
+                    <div class="weather-aqi-top">
+                        <div class="weather-sun-icon" id="weatherIcon">⛅</div>
+                        <button type="button" class="icon-inline-btn" id="cardSearchFocusBtn" title="Search another city" aria-label="Search another city">🔍</button>
+                    </div>
+
+                    <div class="big-temp-reading">
+                        <span id="tempNumber">--</span>°C <small style="font-size: 18px; color: var(--accent-mint); font-weight: 700;">(<span id="aqiNumber">--</span> AQI)</small>
+                    </div>
+
+                    <!-- Category Badge -->
+                    <div class="aqi-pill-badge badge-mod" id="statusPill">
+                        <span id="catIcon">⏳</span>
+                        <span id="categoryText">Loading…</span>
+                    </div>
+
+                    <div class="weather-meta-row">
+                        <div>📍 <strong id="locationLabel">Loading…</strong></div>
+                        <div style="margin-top: 2px;">🕒 <span id="timestampText">--</span></div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Particulate Snapshot Card -->
+                <div class="quad-card card-wind-status">
+                    <h3>Current Particulate Snapshot</h3>
+                    
+                    <div class="pm25-meter-wrap">
+                        <div class="pm25-meter-track">
+                            <div id="pm25BarFill" class="pm25-meter-fill" style="width: 0%;"></div>
+                        </div>
+                        <div class="pm25-meter-scale">
+                            <span>0 µg/m³</span>
+                            <span>150+ µg/m³</span>
+                        </div>
+                    </div>
+
+                    <div class="wind-footer-row">
+                        <div class="wind-speed-val">
+                            <span id="valPm25">--</span> <small>µg/m³ PM2.5</small>
+                        </div>
+                        <span class="wind-time-stamp">Fine particles</span>
+                    </div>
+                </div>
+
+                <!-- Card 3: Deep Teal Activity Rating Card -->
+                <div class="quad-card card-deep-teal">
+                    <div class="teal-top-dots">••••</div>
+                    <div class="teal-sublabel">Activity Rating</div>
+                    <div class="teal-main-prompt">
+                        How is the air quality treating you today?
+                    </div>
+
+                    <p id="conditionPrompt" style="font-size: 12px; color: #d1fae5; line-height: 1.4; margin-bottom: 10px;">
+                        Loading current air-quality conditions…
+                    </p>
+
+                    <div class="teal-icons-strip">
+                        <a href="#activities" title="Walking" aria-label="Go to Walking activity recommendation" onclick="event.preventDefault(); document.getElementById('activities').scrollIntoView({behavior: 'smooth'})">🚶</a>
+                        <a href="#activities" title="Running" aria-label="Go to Running activity recommendation" onclick="event.preventDefault(); document.getElementById('activities').scrollIntoView({behavior: 'smooth'})">🏃</a>
+                        <a href="#activities" title="Cycling" aria-label="Go to Cycling activity recommendation" onclick="event.preventDefault(); document.getElementById('activities').scrollIntoView({behavior: 'smooth'})">🚴</a>
+                        <a href="#activities" title="Gardening" aria-label="Go to Gardening activity recommendation" onclick="event.preventDefault(); document.getElementById('activities').scrollIntoView({behavior: 'smooth'})">🌱</a>
+                        <a href="#activities" title="Travelling" aria-label="Go to Travelling activity recommendation" onclick="event.preventDefault(); document.getElementById('activities').scrollIntoView({behavior: 'smooth'})">🚗</a>
+                        <a href="#activities" title="Outdoor Games" aria-label="Go to Outdoor Games activity recommendation" onclick="event.preventDefault(); document.getElementById('activities').scrollIntoView({behavior: 'smooth'})">⚽</a>
+                    </div>
+                </div>
+
+                <!-- Card 4: Ambient Metrics Breakdown -->
+                <div class="quad-card card-aerial-map">
+                    <div class="ambient-summary-header">
+                        <h3>Ambient Measurements</h3>
+                        <p>Observed particulate matter &amp; relative humidity for the selected location.</p>
+                    </div>
+
+                    <div class="map-metrics-pill-row">
+                        <div class="map-metric-pill">
+                            <span>PM2.5</span>
+                            <strong id="mapPm25">--</strong>
+                        </div>
+                        <div class="map-metric-pill">
+                            <span>PM10</span>
+                            <strong id="mapPm10">--</strong>
+                        </div>
+                        <div class="map-metric-pill">
+                            <span>Humidity</span>
+                            <strong id="mapHum">--</strong>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- 5. Bottom Split: 7-Day / 24-Hour Forecast & Full Analytics Report -->
+            <section class="bottom-analytics-split" id="forecast">
+
+                <!-- Left Column: Upcoming Forecast List -->
+                <div class="forecast-list-card">
+                    <div class="forecast-list-header">
+                        <h3>Upcoming Air Forecast</h3>
+                        <span class="select-pill-filter">Next 24 Hours</span>
+                    </div>
+
+                    <div class="forecast-rows-group" id="forecastTimelineRows">
+                        <!-- Populated via JS -->
+                    </div>
+
+                    <!-- Highlighted Active Bottom Banner in Deep Teal -->
+                    <div class="forecast-active-banner">
+                        <div class="active-banner-left">
+                            <span style="font-size: 24px;">🌦️</span>
+                            <div>
+                                <span style="font-size: 11px; text-transform: uppercase; color: #a7f3d0; font-weight: 700;">Cleanest Window</span>
+                                <div class="banner-temp-bold" id="cleanestWindowVal">-- AQI</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Full Air Quality & Forecast Analytics Report -->
+                <div class="report-analytics-card" id="analytics">
+                    <div class="report-header-row">
+                        <div class="report-title-group">
+                            <h3>Air Quality & Forecast Report</h3>
+                            <span class="status-stat-pill">
+                                US EPA Scale (0–500)
+                            </span>
+                        </div>
+                        <button type="button" class="btn-download-data" id="downloadDataButton">
+                            <span>📥</span>
+                            <span>Download Data</span>
+                        </button>
+                    </div>
+
+                    <div class="forecast-chart-container" id="forecastChart" aria-live="polite">
+                        <p class="chart-placeholder">Forecast chart loads with air quality data.</p>
+                    </div>
+                    <p class="chart-source-label" id="forecastSourceLabel">Illustrative forecast estimate · not live</p>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--text-muted); border-top: 1px solid var(--border-subtle); padding-top: 10px;">
+                        <span>Source: <strong id="sourceLabel">Offline demonstration data</strong></span>
+                        <span>Scale: <strong id="scaleLabel">Model-based US EPA AQI (0–500) · not CPCB</strong></span>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- 6. Automatic 6-Activity Daily Advisor Section -->
+            <section class="activity-section-block" id="activities">
+                <div class="activity-section-head">
+                    <h2>
+                        <span>🏃</span>
+                        <span>Automatic Daily Activity Recommendations</span>
+                    </h2>
+                    <p id="activitiesSubtitle">Automated for all 6 activities based on ambient readings:</p>
+                </div>
+
+                <div class="activity-cards-shelf" id="activitiesShelf">
+                    <!-- Injected via JS -->
+                </div>
+
+                <!-- Responsible Health Communication Strip -->
+                <div class="disclaimer-strip">
+                    <span style="font-size: 18px;">🌿</span>
+                    <div>
+                        <strong>Responsible Health Advisory:</strong>
+                        AirWise provides comparative guidance to schedule daily tasks in cleaner windows. In adherence to epidemiological standards, no outdoor ambient air condition is described as completely safe.
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. Settings & Documentation Info Sections -->
+            <section class="settings-info-grid">
+                <div class="info-panel-card" id="settings">
+                    <h3>⚙️ Dashboard Preferences</h3>
+                    <p>Save a default city in your browser so AirWise loads it automatically on startup.</p>
+                    <div class="settings-row">
+                        <input type="text" id="defaultCityInput" class="settings-text-input" placeholder="e.g. New Delhi, London, Tokyo">
+                        <button type="button" class="search-submit-btn" id="saveDefaultCityBtn">Save Default</button>
+                    </div>
+                </div>
+
+                <div class="info-panel-card" id="info">
+                    <h3>ℹ️ Data Sources & Standards</h3>
+                    <p>
+                        Live atmospheric metrics (PM2.5, PM10, US EPA AQI) and 24-hour forecasts are retrieved from
+                        <strong>Open-Meteo CAMS</strong>, weather from <strong>Open-Meteo Forecast</strong>, and fallback
+                        geocoding from <strong>OpenStreetMap Nominatim</strong>.
+                    </p>
+                </div>
+            </section>
+
+        </main>
+
+    </div>
+
+    <script>
+        let currentDashboardState = null;
+
+        const cityDataCache = {
+            "new delhi": { aqi: 145, pm25: 52.4, pm10: 94.0, temp: 26.5, hum: 55, display: "New Delhi, India" },
+            "delhi": { aqi: 145, pm25: 52.4, pm10: 94.0, temp: 26.5, hum: 55, display: "New Delhi, India" },
+            "london": { aqi: 42, pm25: 10.2, pm10: 18.0, temp: 14.0, hum: 70, display: "London, UK" },
+            "tokyo": { aqi: 35, pm25: 8.5, pm10: 15.2, temp: 18.2, hum: 62, display: "Tokyo, Japan" },
+            "new york": { aqi: 48, pm25: 11.5, pm10: 22.0, temp: 16.5, hum: 50, display: "New York, USA" },
+            "paris": { aqi: 58, pm25: 15.0, pm10: 28.0, temp: 15.0, hum: 68, display: "Paris, France" },
+            "mumbai": { aqi: 115, pm25: 41.2, pm10: 82.0, temp: 29.0, hum: 78, display: "Mumbai, India" },
+            "sydney": { aqi: 28, pm25: 6.8, pm10: 12.0, temp: 21.0, hum: 55, display: "Sydney, Australia" }
+        };
+
+        function getCategory(aqi) {
+            if (aqi <= 50) return { name: "Good", badge: "badge-good", icon: "🟢", desc: "Air quality is satisfactory; minimal pulmonary risk." };
+            if (aqi <= 100) return { name: "Moderate", badge: "badge-mod", icon: "🟡", desc: "Acceptable air; sensitive individuals pace sprint duration." };
+            if (aqi <= 150) return { name: "Unhealthy for Sensitive Groups", badge: "badge-usg", icon: "🟠", desc: "Elevated PM2.5; switch strenuous runs to indoor areas." };
+            if (aqi <= 200) return { name: "Unhealthy", badge: "badge-unhealthy", icon: "🔴", desc: "High ambient pollution; postpone intense cardio workouts." };
+            if (aqi <= 300) return { name: "Very Unhealthy", badge: "badge-vunhealthy", icon: "🟣", desc: "Health alert: reduce outdoor activities; use N95 respirators." };
+            return { name: "Hazardous", badge: "badge-haz", icon: "🟤", desc: "Emergency conditions; avoid all outdoor exertion." };
+        }
+
+        const SENSITIVITY_LABELS = {
+            asthma_respiratory: "Asthma / respiratory sensitivity",
+            older_adult: "Older adult",
+            child: "Child",
+            heart_condition: "Heart condition",
+            general_user: "General user"
+        };
+
+        function applySensitivityTheme(category) {
+            const badge = document.getElementById("sensitivityModeBadge");
+            const isSensitive = Boolean(category && category !== "general_user");
+            document.body.classList.toggle("theme-sensitive", isSensitive);
+            if (isSensitive) {
+                document.body.dataset.sensitivity = category;
+                const label = SENSITIVITY_LABELS[category] || category;
+                badge.textContent = `🌿 ${label} view`;
+                badge.title = "Personalised view for general air-quality information (not medical advice).";
+                badge.hidden = false;
+            } else {
+                delete document.body.dataset.sensitivity;
+                badge.hidden = true;
+            }
+        }
+
+        async function renderAccountNavigation() {
+            if (!window.location.protocol.startsWith("http")) return false;
+            const nav = document.getElementById("accountNavigation");
+            try {
+                const response = await fetch("/api/auth/status");
+                if (!response.ok) return false;
+                const status = await response.json();
+                const links = status.authenticated
+                    ? [["Profile", "/account/profile"], ["Notifications", "/account/notifications"]]
+                    : [["Sign in", "/login"], ["Create account", "/register"]];
+                links.forEach(([label, href]) => {
+                    const link = document.createElement("a");
+                    link.className = "account-navigation-link";
+                    link.href = href;
+                    link.textContent = label;
+                    nav.appendChild(link);
+                });
+                nav.hidden = false;
+                return Boolean(status.authenticated);
+            } catch (error) {
+                nav.hidden = true;
+                return false;
+            }
+        }
+
+        function renderForecastList(forecastPoints, currentAqi) {
+            const container = document.getElementById("forecastTimelineRows");
+            container.innerHTML = "";
+            const livePoints = Array.isArray(forecastPoints)
+                ? forecastPoints.filter(point => point && point.aqi !== null && point.aqi !== "" && Number.isFinite(Number(point.aqi)))
+                : [];
+            const rows = livePoints.length
+                ? livePoints.map(point => ({
+                    aqi: Math.round(Number(point.aqi)),
+                    offset: point.step_label || "Forecast",
+                    time: point.time_str || "",
+                    hoursAhead: Number(point.hours_ahead) || null,
+                    chartLabel: point.hours_ahead ? `+${point.hours_ahead}h` : (point.step_label || "Forecast")
+                }))
+                : [
+                    { offset: "+3 Hours", time: "Upcoming", factor: 0.95 },
+                    { offset: "+6 Hours", time: "Evening Spike", factor: 1.15 },
+                    { offset: "+12 Hours", time: "Tomorrow Morn", factor: 0.82 },
+                    { offset: "+18 Hours", time: "Tomorrow Noon", factor: 0.96 }
+                ].map(step => ({
+                    aqi: Math.max(15, Math.round(currentAqi * step.factor)),
+                    offset: step.offset,
+                    time: step.time,
+                    hoursAhead: Number(step.offset.match(/\d+/)[0]),
+                    chartLabel: step.offset.replace(" Hours", "h")
+                }));
+
+            rows.forEach(point => {
+                const row = document.createElement("div");
+                row.className = "forecast-item-row";
+
+                const left = document.createElement("div");
+                left.className = "forecast-row-left";
+                const icon = document.createElement("span");
+                icon.textContent = "🌤️";
+                const aqi = document.createElement("strong");
+                aqi.textContent = `~${point.aqi} AQI`;
+                left.append(icon, aqi);
+
+                const right = document.createElement("div");
+                right.className = "forecast-row-right";
+                const offset = document.createElement("span");
+                offset.textContent = point.offset;
+                const time = document.createElement("strong");
+                time.style.color = "var(--text-primary)";
+                time.textContent = point.time;
+                right.append(offset, time);
+
+                row.append(left, right);
+                container.append(row);
+            });
+
+            const bestAqi = Math.min(...rows.map(point => point.aqi));
+            document.getElementById("cleanestWindowVal").innerText = `~${bestAqi} AQI`;
+            return rows;
+        }
+
+        function renderForecastChart(points) {
+            const container = document.getElementById("forecastChart");
+            const svgNamespace = "http://www.w3.org/2000/svg";
+            const svg = document.createElementNS(svgNamespace, "svg");
+            const width = 700;
+            const height = 220;
+            const left = 52;
+            const right = 684;
+            const top = 18;
+            const bottom = 178;
+            const maxValue = Math.max(200, Math.min(500, Math.ceil(Math.max(...points.map(point => point.aqi)) / 50) * 50));
+            const xFor = index => points.length === 1
+                ? (left + right) / 2
+                : left + (right - left) * index / (points.length - 1);
+            const yFor = value => bottom - Math.min(maxValue, Math.max(0, value)) / maxValue * (bottom - top);
+            const makeSvgElement = (name, attributes, content) => {
+                const element = document.createElementNS(svgNamespace, name);
+                Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+                if (content !== undefined) element.textContent = content;
+                return element;
+            };
+
+            svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+            svg.setAttribute("role", "img");
+            svg.setAttribute("aria-label", "Forecast AQI values by upcoming time checkpoint");
+            svg.append(makeSvgElement("title", {}, "Forecast AQI by time"));
+
+            const tickStep = maxValue <= 200 ? 50 : 100;
+            for (let value = 0; value <= maxValue; value += tickStep) {
+                const y = yFor(value);
+                svg.append(makeSvgElement("line", {
+                    x1: left, y1: y, x2: right, y2: y,
+                    stroke: value === 100 ? "#be753d" : "#e2ece7",
+                    "stroke-width": value === 100 ? 1.5 : 1,
+                    "stroke-dasharray": value === 100 ? "4 4" : "none"
+                }));
+                svg.append(makeSvgElement("text", {
+                    x: left - 10, y: y + 4, fill: "#64748b",
+                    "font-size": 10, "text-anchor": "end"
+                }, String(value)));
+            }
+
+            const linePath = points.map((point, index) =>
+                `${index === 0 ? "M" : "L"} ${xFor(index)} ${yFor(point.aqi)}`
+            ).join(" ");
+            svg.append(makeSvgElement("path", {
+                d: linePath,
+                fill: "none",
+                stroke: "#0a7560",
+                "stroke-width": 3,
+                "stroke-linecap": "round",
+                "stroke-linejoin": "round"
+            }));
+
+            points.forEach((point, index) => {
+                const x = xFor(index);
+                const y = yFor(point.aqi);
+                const circle = makeSvgElement("circle", {
+                    cx: x, cy: y, r: 5, fill: "#05c48b", stroke: "#ffffff", "stroke-width": 2
+                });
+                circle.append(makeSvgElement("title", {}, `${point.offset} (${point.time}): ${point.aqi} AQI`));
+                svg.append(circle);
+                svg.append(makeSvgElement("text", {
+                    x, y: Math.max(top + 11, y - 10), fill: "#173224",
+                    "font-size": 10, "font-weight": 700, "text-anchor": "middle"
+                }, String(point.aqi)));
+                svg.append(makeSvgElement("text", {
+                    x, y: bottom + 20, fill: "#64748b",
+                    "font-size": 10, "text-anchor": "middle"
+                }, point.chartLabel));
+            });
+
+            container.replaceChildren(svg);
+        }
+
+        function showNotice(message) {
+            const notice = document.getElementById("dashboardNotice");
+            notice.textContent = message;
+            notice.hidden = !message;
+        }
+
+        function renderActivities(aqi, recommendations) {
+            let activities = Array.isArray(recommendations)
+                ? recommendations.filter(item => item && item.name).map(item => ({
+                    name: item.name,
+                    icon: item.icon,
+                    suit: item.suitability,
+                    badge: {
+                        "badge-favourable": "suit-favourable",
+                        "badge-caution": "suit-caution",
+                        "badge-warning": "suit-warning"
+                    }[item.badge_class] || "suit-caution",
+                    advice: item.advice,
+                    reason: item.reason
+                }))
+                : [];
+
+            if (!activities.length) {
+                const walkSuit = aqi <= 50 ? "More favourable" : (aqi <= 150 ? "Use caution" : "Consider reducing");
+                const walkBadge = aqi <= 50 ? "suit-favourable" : (aqi <= 150 ? "suit-caution" : "suit-warning");
+
+                const runSuit = aqi <= 50 ? "More favourable" : (aqi <= 100 ? "Use caution" : "Consider postponing");
+                const runBadge = aqi <= 50 ? "suit-favourable" : (aqi <= 100 ? "suit-caution" : "suit-warning");
+
+                const cycSuit = aqi <= 50 ? "More favourable" : (aqi <= 100 ? "Use caution" : "Consider postponing");
+                const cycBadge = aqi <= 50 ? "suit-favourable" : (aqi <= 100 ? "suit-caution" : "suit-warning");
+
+                const garSuit = aqi <= 100 ? "More favourable" : (aqi <= 150 ? "Use caution" : "Consider reducing");
+                const garBadge = aqi <= 100 ? "suit-favourable" : (aqi <= 150 ? "suit-caution" : "suit-warning");
+
+                const traSuit = aqi <= 150 ? "More favourable" : "Use caution";
+                const traBadge = aqi <= 150 ? "suit-favourable" : "suit-caution";
+
+                const gamSuit = aqi <= 50 ? "More favourable" : (aqi <= 100 ? "Use caution" : "Consider postponing");
+                const gamBadge = aqi <= 50 ? "suit-favourable" : (aqi <= 100 ? "suit-caution" : "suit-warning");
+
+                activities = [
+                    {
+                        name: "Walking", icon: "🚶", suit: walkSuit, badge: walkBadge,
+                        advice: aqi <= 50 ? "Great conditions for walking." : (aqi <= 150 ? "Keep to shaded parks." : "Keep walks brief or indoor."),
+                        reason: "Low respiration rate limits particulate dose."
+                    },
+                    {
+                        name: "Running", icon: "🏃", suit: runSuit, badge: runBadge,
+                        advice: aqi <= 50 ? "Optimal outdoor running." : (aqi <= 100 ? "Keep sessions moderate." : "Switch to treadmill workout."),
+                        reason: "High aerobic volume pulls particles deep into lungs."
+                    },
+                    {
+                        name: "Cycling", icon: "🚴", suit: cycSuit, badge: cycBadge,
+                        advice: aqi <= 50 ? "Pleasant cycling conditions." : (aqi <= 100 ? "Avoid heavy diesel roads." : "Postpone long commutes."),
+                        reason: "Close proximity to street-level vehicular exhaust."
+                    },
+                    {
+                        name: "Gardening", icon: "🌱", suit: garSuit, badge: garBadge,
+                        advice: aqi <= 100 ? "Safe for yard work." : (aqi <= 150 ? "Take routine indoor breaks." : "Postpone dusty yard work."),
+                        reason: "Light exertion keeps breathing rates steady."
+                    },
+                    {
+                        name: "Travelling", icon: "🚗", suit: traSuit, badge: traBadge,
+                        advice: aqi <= 150 ? "Safe for commuting." : "Keep vehicle cabin filters clean.",
+                        reason: "Enclosed cabin protects against immediate exhaust."
+                    },
+                    {
+                        name: "Outdoor Games", icon: "⚽", suit: gamSuit, badge: gamBadge,
+                        advice: aqi <= 50 ? "Ideal for team matches." : (aqi <= 100 ? "Rotate players frequently." : "Move practice to indoor sports hall."),
+                        reason: "Sustained sprinting elevates minute air intake."
+                    }
+                ];
+            }
+
+            const shelf = document.getElementById("activitiesShelf");
+            shelf.innerHTML = "";
+            activities.forEach(act => {
+                const card = document.createElement("div");
+                card.className = "shelf-activity-card";
+
+                const icon = document.createElement("div");
+                icon.className = "shelf-card-icon";
+                icon.textContent = act.icon || "";
+
+                const name = document.createElement("div");
+                name.className = "shelf-card-name";
+                name.textContent = act.name || "";
+
+                const suitability = document.createElement("span");
+                suitability.className = `shelf-suitability-pill ${act.badge}`;
+                suitability.textContent = act.suit || "";
+
+                const advice = document.createElement("div");
+                advice.className = "shelf-card-advice";
+                advice.textContent = act.advice || "";
+
+                const reason = document.createElement("div");
+                reason.className = "shelf-card-reason";
+                const why = document.createElement("strong");
+                why.textContent = "Why: ";
+                reason.append(why, document.createTextNode(act.reason || ""));
+
+                card.append(icon, name, suitability, advice, reason);
+                shelf.append(card);
+            });
+        }
+
+        let activeFetchController = null;
+        let fetchGeneration = 0;
+
+        function setLoadingState(loading) {
+            const refreshBtn = document.getElementById("refreshDataButton");
+            if (refreshBtn) refreshBtn.disabled = loading;
+            if (loading) {
+                document.getElementById("statusLabel").innerText = "⏳ Refreshing live air quality…";
+            }
+        }
+
+        function updatePm25Bar(value) {
+            const pm25Bar = document.getElementById("pm25BarFill");
+            if (!pm25Bar) return;
+            const numeric = Number(value);
+            if (value === null || value === undefined || value === "" || !Number.isFinite(numeric)) {
+                pm25Bar.style.width = "0%";
+                return;
+            }
+            pm25Bar.style.width = `${Math.min(100, Math.max(4, (numeric / 150) * 100))}%`;
+        }
+
+        function resetUnavailableDashboard(locationText, errMsg, liveState = null) {
+            const statusLabel = document.getElementById("statusLabel");
+            const sourceLabel = document.getElementById("sourceLabel");
+            const scaleLabel = document.getElementById("scaleLabel");
+            const sourceStatus = document.getElementById("forecastSourceLabel");
+
+            statusLabel.innerText = "⚠️ Data Unavailable";
+            statusLabel.title = errMsg;
+            sourceLabel.innerText = (liveState && liveState.source) || "Open-Meteo Air Quality API (Model-based)";
+            scaleLabel.innerText = `${(liveState && liveState.aqi_standard) || "Model-based US EPA AQI (0–500)"} · not CPCB`;
+            sourceStatus.innerText = "Forecast unavailable while live reading is unverified";
+            showNotice(errMsg);
+
+            document.getElementById("heroCityName").innerText = locationText;
+            document.getElementById("locationLabel").innerText = locationText;
+            document.getElementById("aqiNumber").innerText = "--";
+            document.getElementById("tempNumber").innerText = "--";
+            document.getElementById("valPm25").innerText = "--";
+            document.getElementById("mapPm25").innerText = "--";
+            document.getElementById("mapPm10").innerText = "--";
+            document.getElementById("mapHum").innerText = "--";
+            updatePm25Bar(null);
+
+            document.getElementById("categoryText").innerText = "Unavailable";
+            document.getElementById("catIcon").innerText = "⚠️";
+            document.getElementById("conditionPrompt").innerText = errMsg;
+            document.getElementById("timestampText").innerText = "Unavailable";
+            document.getElementById("statusPill").className = "aqi-pill-badge badge-usg";
+
+            const rowsContainer = document.getElementById("forecastTimelineRows");
+            if (rowsContainer) {
+                const empty = document.createElement("p");
+                empty.className = "chart-placeholder";
+                empty.style.paddingTop = "16px";
+                empty.textContent = "Forecast unavailable.";
+                rowsContainer.replaceChildren(empty);
+            }
+            document.getElementById("cleanestWindowVal").innerText = "-- AQI";
+
+            const chartContainer = document.getElementById("forecastChart");
+            if (chartContainer) {
+                const emptyChart = document.createElement("p");
+                emptyChart.className = "chart-placeholder";
+                emptyChart.textContent = "Forecast unavailable while live reading is unverified.";
+                chartContainer.replaceChildren(emptyChart);
+            }
+
+            const shelf = document.getElementById("activitiesShelf");
+            if (shelf) {
+                const emptyActs = document.createElement("p");
+                emptyActs.className = "chart-placeholder";
+                emptyActs.style.paddingTop = "16px";
+                emptyActs.textContent = "Activity guidance unavailable until live air-quality data is loaded.";
+                shelf.replaceChildren(emptyActs);
+            }
+            const subtitleEl = document.getElementById("activitiesSubtitle");
+            if (subtitleEl) {
+                subtitleEl.innerText = "Automated for all 6 activities based on ambient readings:";
+            }
+
+            currentDashboardState = liveState || {
+                status: "unavailable",
+                city: locationText,
+                raw_city_input: locationText,
+                aqi: null,
+                error: errMsg,
+            };
+        }
+
+        async function updateCityData(forceRefresh = false) {
+            if (activeFetchController) {
+                activeFetchController.abort();
+            }
+            const currentGen = ++fetchGeneration;
+            const rawInput = document.getElementById("cityInput").value.trim() || "New Delhi";
+            const input = rawInput.toLowerCase();
+
+            // Update header date card dynamically
+            const now = new Date();
+            const dayNumEl = document.querySelector(".date-big-number");
+            const dayNameEl = document.querySelector(".date-day-label strong");
+            const monthNameEl = document.querySelector(".date-day-label span");
+            if (dayNumEl && dayNameEl && monthNameEl) {
+                dayNumEl.innerText = String(now.getDate()).padStart(2, "0");
+                dayNameEl.innerText = now.toLocaleDateString(undefined, { weekday: "long" }) + ".";
+                monthNameEl.innerText = now.toLocaleDateString(undefined, { month: "long" });
+            }
+
+            const statusLabel = document.getElementById("statusLabel");
+            const sourceLabel = document.getElementById("sourceLabel");
+            const scaleLabel = document.getElementById("scaleLabel");
+            const sourceStatus = document.getElementById("forecastSourceLabel");
+
+            if (window.location.protocol.startsWith("http")) {
+                setLoadingState(true);
+                const controller = new AbortController();
+                activeFetchController = controller;
+                let timedOut = false;
+                const timeoutId = setTimeout(() => {
+                    timedOut = true;
+                    controller.abort();
+                }, 12000);
+                try {
+                    const resp = await fetch(
+                        "/api/air-quality?city=" + encodeURIComponent(rawInput),
+                        { signal: controller.signal }
+                    );
+                    if (currentGen !== fetchGeneration) return;
+                    const liveState = await resp.json().catch(() => null);
+
+                    if (!liveState || liveState.status === "unavailable") {
+                        const errMsg = (liveState && liveState.error)
+                            || `Live air-quality data unavailable (HTTP ${resp.status}).`;
+                        resetUnavailableDashboard((liveState && liveState.location) || rawInput, errMsg, liveState);
+                        return;
+                    }
+
+                    const isStale = liveState.freshness_status === "stale" || liveState.status === "stale";
+                    statusLabel.innerText = isStale
+                        ? "🕒 Stale · Model-based US AQI"
+                        : "🟢 Live · Model-based US AQI";
+                    statusLabel.title = liveState.cpcb_disclaimer || "";
+                    sourceLabel.innerText = liveState.source || "Open-Meteo Air Quality API (Model-based)";
+                    scaleLabel.innerText = `${liveState.aqi_standard || "Model-based US EPA AQI (0–500)"} · not CPCB`;
+                    sourceStatus.innerText = liveState.forecast && liveState.forecast.source
+                        ? liveState.forecast.source
+                        : "Open-Meteo Forecast";
+                    showNotice(isStale ? (liveState.error || "Reading is stale.") : "");
+
+                    document.getElementById("heroCityName").innerText = liveState.location;
+                    document.getElementById("locationLabel").innerText = liveState.location;
+                    document.getElementById("aqiNumber").innerText = liveState.aqi;
+                    document.getElementById("tempNumber").innerText = liveState.temperature !== null && liveState.temperature !== undefined ? liveState.temperature : "--";
+                    document.getElementById("valPm25").innerText = liveState.pm25;
+                    updatePm25Bar(liveState.pm25);
+                    document.getElementById("mapPm25").innerText = liveState.pm25;
+                    document.getElementById("mapPm10").innerText = liveState.pm10;
+                    document.getElementById("mapHum").innerText = liveState.humidity !== null && liveState.humidity !== undefined ? liveState.humidity + "%" : "--";
+
+                    const cat = getCategory(liveState.aqi);
+                    document.getElementById("categoryText").innerText = liveState.category || cat.name;
+                    document.getElementById("catIcon").innerText = cat.icon;
+                    document.getElementById("conditionPrompt").innerText = liveState.category_desc || cat.desc;
+                    document.getElementById("statusPill").className = "aqi-pill-badge " + cat.badge;
+                    document.getElementById("timestampText").innerText = new Date(liveState.timestamp).toLocaleString();
+
+                    const forecastRows = renderForecastList(liveState.forecast && liveState.forecast.points, liveState.aqi);
+                    renderForecastChart(forecastRows);
+                    renderActivities(liveState.aqi, liveState.current_recommendations);
+                    const subtitleEl = document.getElementById("activitiesSubtitle");
+                    if (subtitleEl) {
+                        const catKey = liveState.sensitivity_category;
+                        subtitleEl.innerText = catKey && catKey !== "general_user"
+                            ? `Personalised for ${SENSITIVITY_LABELS[catKey] || catKey} (general guidance, not medical advice):`
+                            : "Automated for all 6 activities based on ambient readings:";
+                    }
+                    currentDashboardState = liveState;
+                    return;
+                } catch (err) {
+                    if (err && err.name === "AbortError" && !timedOut) {
+                        return;
+                    }
+                    const errMsg = timedOut
+                        ? "Air-quality request timed out. Please try again."
+                        : (err.message || "The live data service could not be reached.");
+                    resetUnavailableDashboard(rawInput, errMsg);
+                    return;
+                } finally {
+                    clearTimeout(timeoutId);
+                    if (currentGen === fetchGeneration) {
+                        activeFetchController = null;
+                        setLoadingState(false);
+                    }
+                }
+            }
+
+            const data = cityDataCache[input] || {
+                aqi: 145, pm25: 52.4, pm10: 94.0, temp: 26.5, hum: 55, display: rawInput.toUpperCase()
+            };
+            statusLabel.innerText = "Offline demo · no live connection";
+            statusLabel.title = "Values are sample data, not live observations.";
+            sourceLabel.innerText = "Offline demonstration data";
+            sourceStatus.innerText = "Illustrative forecast estimate · not live";
+            showNotice("Showing demonstration values. Open AirWise through its server to request live data.");
+
+            document.getElementById("heroCityName").innerText = data.display;
+            document.getElementById("locationLabel").innerText = data.display;
+            document.getElementById("aqiNumber").innerText = data.aqi;
+            document.getElementById("tempNumber").innerText = data.temp;
+            document.getElementById("valPm25").innerText = data.pm25;
+            updatePm25Bar(data.pm25);
+            document.getElementById("mapPm25").innerText = data.pm25;
+            document.getElementById("mapPm10").innerText = data.pm10;
+            document.getElementById("mapHum").innerText = data.hum + "%";
+
+            const cat = getCategory(data.aqi);
+            document.getElementById("categoryText").innerText = cat.name;
+            document.getElementById("catIcon").innerText = cat.icon;
+            document.getElementById("conditionPrompt").innerText = cat.desc;
+            document.getElementById("statusPill").className = "aqi-pill-badge " + cat.badge;
+            document.getElementById("timestampText").innerText = now.toLocaleDateString() + " " + now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+            const forecastRows = renderForecastList(null, data.aqi);
+            renderForecastChart(forecastRows);
+            renderActivities(data.aqi, null);
+            currentDashboardState = {
+                city: data.display,
+                raw_city_input: rawInput,
+                aqi: data.aqi,
+                pm25: data.pm25,
+                pm10: data.pm10,
+                temperature: data.temp,
+                humidity: data.hum,
+                timestamp: now.toISOString(),
+                status_type: "demo",
+                status_label: statusLabel.innerText,
+                source: sourceLabel.innerText,
+                forecast: {
+                    source: sourceStatus.innerText,
+                    is_forecast_live: false,
+                    points: forecastRows.map(point => ({
+                        aqi: point.aqi,
+                        step_label: point.offset,
+                        time_str: point.time,
+                        hours_ahead: point.hoursAhead
+                    }))
+                }
+            };
+        }
+
+        document.getElementById("alertsButton").addEventListener("click", () => {
+            if (!currentDashboardState) {
+                showNotice("Air quality data is still loading.");
+                return;
+            }
+            if (
+                currentDashboardState.status === "unavailable"
+                || currentDashboardState.aqi === null
+                || currentDashboardState.aqi === undefined
+                || !Number.isFinite(Number(currentDashboardState.aqi))
+            ) {
+                showNotice(currentDashboardState.error || "Live air-quality data is currently unavailable.");
+                return;
+            }
+            const category = currentDashboardState.category || getCategory(currentDashboardState.aqi).name;
+            const description = currentDashboardState.category_desc || getCategory(currentDashboardState.aqi).desc;
+            const cityLabel = currentDashboardState.location || currentDashboardState.city || "Selected location";
+            showNotice(`${cityLabel}: AQI ${currentDashboardState.aqi} (${category}). ${description}`);
+        });
+
+        document.getElementById("viewOptionsButton").addEventListener("click", event => {
+            const compact = document.querySelector(".main-canvas").classList.toggle("compact-view");
+            event.currentTarget.setAttribute("aria-pressed", String(compact));
+            event.currentTarget.title = compact ? "Show full dashboard" : "Toggle compact dashboard";
+            showNotice(compact ? "Compact dashboard view enabled." : "Full dashboard view enabled.");
+        });
+
+        document.getElementById("downloadDataButton").addEventListener("click", () => {
+            if (!currentDashboardState) {
+                showNotice("Air quality data is still loading.");
+                return;
+            }
+            const link = document.createElement("a");
+            let url = "";
+            try {
+                const payload = {
+                    ...currentDashboardState,
+                    exported_at: new Date().toISOString()
+                };
+                const file = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+                url = URL.createObjectURL(file);
+                link.href = url;
+                link.download = `airwise-${(payload.raw_city_input || "data").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.json`;
+                document.body.append(link);
+                link.click();
+                showNotice("Downloading the current AirWise readings and forecast as JSON.");
+            } catch (err) {
+                showNotice(`Could not export dashboard data (${err.message}).`);
+            } finally {
+                link.remove();
+                if (url) setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }
+        });
+
+        document.getElementById("voiceSearchButton").addEventListener("click", () => {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showNotice("Voice search is not supported in this browser. Type a city in the search box instead.");
+                document.getElementById("cityInput").focus();
+                return;
+            }
+
+            const recognition = new SpeechRecognition();
+            recognition.lang = navigator.language || "en-US";
+            recognition.onstart = () => showNotice("Listening for a city name…");
+            recognition.onresult = event => {
+                const spokenCity = event.results[0][0].transcript.trim();
+                document.getElementById("cityInput").value = spokenCity;
+                updateCityData(true);
+            };
+            recognition.onerror = event => showNotice(`Voice search failed (${event.error}). You can type a city instead.`);
+            recognition.onend = () => {
+                if (document.getElementById("dashboardNotice").textContent === "Listening for a city name…") {
+                    showNotice("");
+                }
+            };
+            try {
+                recognition.start();
+            } catch (err) {
+                showNotice(`Voice search could not start (${err.message}).`);
+            }
+        });
+
+        let searchTimer = null;
+        document.getElementById("cityInput").addEventListener("input", (e) => {
+            const q = e.target.value.trim();
+            if (!window.location.protocol.startsWith("http") || q.length < 2) return;
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(async () => {
+                try {
+                    const resp = await fetch("/api/search?q=" + encodeURIComponent(q));
+                    if (!resp.ok) throw new Error(`Server returned ${resp.status}`);
+                    const payload = await resp.json();
+                    const dl = document.getElementById("citySuggestions");
+                    dl.replaceChildren(...(payload.results || []).map(item => {
+                        const option = document.createElement("option");
+                        option.value = item.label;
+                        return option;
+                    }));
+                } catch (err) {
+                    showNotice(`Location suggestions unavailable (${err.message}). You can still submit a city name.`);
+                }
+            }, 250);
+        });
+
+        document.getElementById("refreshDataButton").addEventListener("click", () => {
+            showNotice("Refreshing live air quality data…");
+            updateCityData(true);
+        });
+
+        document.getElementById("cardSearchFocusBtn").addEventListener("click", () => {
+            const inputEl = document.getElementById("cityInput");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            inputEl.focus();
+            inputEl.select();
+        });
+
+        const savedDefaultCity = localStorage.getItem("airwise_default_city");
+        if (savedDefaultCity) {
+            document.getElementById("cityInput").value = savedDefaultCity;
+            document.getElementById("defaultCityInput").value = savedDefaultCity;
+        }
+
+        document.getElementById("saveDefaultCityBtn").addEventListener("click", () => {
+            const val = document.getElementById("defaultCityInput").value.trim();
+            if (!val) {
+                localStorage.removeItem("airwise_default_city");
+                showNotice("Default city preference cleared.");
+                return;
+            }
+            localStorage.setItem("airwise_default_city", val);
+            document.getElementById("cityInput").value = val;
+            showNotice(`Saved '${val}' as your default city.`);
+            updateCityData(true);
+        });
+
+        async function initializeDashboard() {
+            const authenticated = await renderAccountNavigation();
+            if (authenticated && window.location.protocol.startsWith("http")) {
+                try {
+                    const profResp = await fetch("/api/profile");
+                    if (profResp.ok) {
+                        const profile = await profResp.json();
+                        if (profile.city) {
+                            document.getElementById("cityInput").value = profile.city;
+                            document.getElementById("defaultCityInput").value = profile.city;
+                        }
+                        applySensitivityTheme(profile.sensitivity_category || "");
+                    }
+                } catch (err) {
+                    applySensitivityTheme("");
+                }
+            }
+            updateCityData();
+        }
+
+        initializeDashboard();
+
+        // Safe 5-minute periodic refresh while page is open and visible
+        const FIVE_MINUTES_MS = 5 * 60 * 1000;
+        setInterval(() => {
+            if (!document.hidden && window.location.protocol.startsWith("http")) {
+                updateCityData(true);
+            }
+        }, FIVE_MINUTES_MS);
+    </script>
+</body>
+</html>
