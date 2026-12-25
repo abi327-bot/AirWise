@@ -78,10 +78,19 @@ Every recommendation includes clear physiological rationale (e.g., explaining th
 Python/
 ├── airwise_core.py          # Master backend logic: API retrieval, US EPA scale, 
 │                            # activity engine, diurnal forecasting & Matplotlib generators
+├── alert_engine.py          # Strict live-reading alert evaluation and event storage
 ├── airwise.py               # Native Tkinter desktop application (3-tab GUI)
 ├── app.py                   # Flask web server (with http.server zero-dependency fallback)
+├── accounts.py              # Website authentication and owner-scoped account APIs
+├── models.py                # SQLAlchemy account and preference models
+├── extensions.py            # Shared Flask/SQLAlchemy extension instances
+├── forms.py                 # CSRF-protected account forms
+├── sensitive_data.py        # Encryption helpers for push subscription secrets
+├── migrations/              # Alembic database migrations
+├── tests/test_alert_engine.py # Alert validation, state, cooldown and audit tests
+├── Procfile                 # Production Gunicorn start command for cloud hosting
 ├── index.html               # Standalone browser dashboard (offline portable demo)
-├── requirements.txt         # Optional third-party dependencies (Flask, requests, matplotlib)
+├── requirements.txt         # Web, database, auth, crypto and Linux Gunicorn dependencies
 ├── README.md                # Project technical documentation
 ├── PRESENTATION_GUIDE.md    # Complete school presentation, speech & viva-voce guide
 ├── data/
@@ -90,8 +99,7 @@ Python/
 │   ├── style.css            # Nature-inspired minimalist, lightweight stylesheet
 │   ├── aqi_trend.png        # Generated 7-day historical trend chart
 │   └── aqi_forecast.png     # Generated 24-hour predictive forecast chart
-└── templates/
-    └── index.html           # Dynamic Jinja2 web template with responsive SVG fallbacks
+└── templates/               # Jinja account pages (login, registration, profile)
 ```
 
 ---
@@ -112,7 +120,7 @@ AirWise has zero mandatory dependencies; it automatically runs using Python's st
 ```powershell
 pip install -r requirements.txt
 ```
-*(Dependencies: `Flask>=2.0.0`, `matplotlib>=3.5.0`, `requests>=2.28.0`)*
+*(Includes Flask, SQLAlchemy/Flask-Migrate, Flask-Login, Flask-WTF, Matplotlib, Requests and psycopg; Linux cloud hosting also installs Gunicorn.)*
 
 ---
 
@@ -131,6 +139,98 @@ py app.py
    ```
 2. You can switch between supported global cities (New Delhi, London, Tokyo, New York, Paris, Sydney, etc.) using the top search bar.
 3. If Flask is not installed, `app.py` automatically boots a lightweight HTTP server serving the offline dashboard!
+
+### Production Cloud Deployment
+
+For Linux-based hosting, install the dependencies and use the included `Procfile` start command:
+```sh
+pip install -r requirements.txt
+AIRWISE_ENV=production gunicorn --bind 0.0.0.0:$PORT app:app
+```
+The platform supplies `PORT`; Gunicorn binds to that port on the public interface and imports the Flask application without running the local development server. Configure the platform health check to request `/health`. The route returns `{"status":"ok"}` when the web process is responsive.
+
+The local `py app.py` workflow remains available and uses the Flask development server with debug mode disabled, or the built-in HTTP server when Flask is unavailable. Gunicorn is only included on non-Windows installs because it is intended for Linux cloud hosting.
+
+### Website accounts and database
+
+The website uses SQLAlchemy and Flask-Migrate. Locally it defaults to SQLite at
+`instance/airwise.sqlite3`; set `DATABASE_URL` to use another database. PostgreSQL
+URLs (`postgresql://` or legacy `postgres://`) are configured with the psycopg 3 driver.
+The desktop Tkinter app and shared `airwise_core.py` are unchanged by account storage.
+
+Apply the checked-in schema before running the site:
+```sh
+flask --app app db upgrade
+```
+After changing models, generate and review a migration, then apply it:
+```sh
+flask --app app db migrate -m "describe schema change"
+flask --app app db upgrade
+```
+Production startup does not create tables. Run `flask --app app db upgrade` as a
+deployment/release step before starting new application code.
+
+Configure these environment variables on the cloud host:
+- `DATABASE_URL`: managed PostgreSQL connection URL.
+- `AIRWISE_SECRET_KEY` (or `SECRET_KEY`): a strong, private random key used to sign
+  sessions and CSRF tokens. Do not commit it.
+- `AIRWISE_DATA_ENCRYPTION_KEY`: a Fernet key for encrypting push endpoints and keys
+  at rest. Generate it with
+  `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`.
+  Keep it stable and backed up; existing subscription data cannot be decrypted if it is lost.
+- `AIRWISE_ENV=production`: enabled by the included `Procfile`; requires the two
+  PostgreSQL, session-secret and encryption-key settings above.
+- `AIRWISE_SESSION_COOKIE_SECURE`: defaults to `true` in production; use HTTPS.
+
+Locally, the app uses a temporary random session secret if none is configured (sessions
+will reset when the process restarts). Set `AIRWISE_SECRET_KEY` for persistent local
+sessions. Registration, login, profile updates and logout use CSRF-protected forms.
+Users may save a city and an optional sensitivity preference (asthma/respiratory
+sensitivity, older adult, child, heart condition or general user); these are
+self-selected preferences, not diagnoses. Profile, subscription and alert-history APIs
+require authentication and scope records to the signed-in user. Subscription endpoints
+and key material are encrypted at rest, never returned by the read API, and require
+authentication plus CSRF protection for changes; use HTTPS and restrict database access.
+Alert events are stored only; browser push sending and background monitoring are not
+implemented. Only users with notifications enabled, a saved city, and a stored
+subscription are evaluated. After completing the country-standard confirmation below,
+run this as an explicit one-shot evaluation:
+```sh
+AIRWISE_ALERT_AQI_STANDARD=us_epa flask --app app evaluate-alerts
+```
+Improvement events are only stored when the user has enabled improvement updates.
+The saved immediate/hourly/daily notification-frequency preference is for future
+delivery behavior; no frequency-based message dispatch or digest generation runs here.
+
+**AQI standard deployment check:** the alert rules below use the project's
+**U.S. EPA AQI (0–500)** values from Open-Meteo's `us_aqi` field. Before deployment,
+confirm that the U.S. EPA standard is appropriate for the intended country. U.S. EPA
+AQI is not India's CPCB AQI; this alert engine does not convert between the standards
+or implement CPCB breakpoints. Alert evaluation is disabled unless
+`AIRWISE_ALERT_AQI_STANDARD=us_epa` is explicitly set after that confirmation. If the
+intended deployment uses CPCB (or another national standard), do not enable this
+engine until that standard has been deliberately implemented and validated.
+
+The alert engine obtains a strict live reading through `airwise_core.py`; it does not
+use the dashboard cache, demonstration values, guessed fallback coordinates, or
+stale observations. It requires a unique exact geocoding result and confirms the
+provider's returned coordinates are within 25 km of that result. Missing pollutants,
+ambiguous locations, mismatched coordinates, or readings older than 90 minutes result
+in a persisted `data_unavailable` status and audit entry, not a health alert. The
+90-minute freshness limit is an operational data-quality guard, not a health threshold.
+
+Categories and wording follow the public U.S. EPA/AirNow
+[AQI Basics](https://www.airnow.gov/aqi/aqi-basics/) and
+[particle-pollution activity guide](https://www.airnow.gov/publications/activity-guides/air-quality-activity-guide-for-particle-pollution/).
+Events are emitted for an initial
+Unhealthy-for-Sensitive-Groups-or-worse condition, category worsening, and category
+improvement when the user has enabled improvement updates. All users use the same
+EPA AQI category boundaries; sensitivity preferences can change wording/priority
+only, not thresholds. A configurable per-location cooldown defaults to 30 minutes;
+set `AIRWISE_ALERT_COOLDOWN_SECONDS` to change it. Each eligible evaluation attempt,
+unavailable status, duplicate suppression, cooldown suppression, and created event
+is recorded in the alert state/audit tables. No worker or push sender runs
+automatically.
 
 ---
 
@@ -163,7 +263,13 @@ AirWise works out-of-the-box with **Open-Meteo European & US EPA Atmospheric Che
 
 If you wish to configure default locations or custom endpoints, you can set standard environment variables:
 - `AIRWISE_CITY`: Default city name on boot (Defaults to `New Delhi`).
-- `AIRWISE_PORT`: Port for the web server (Defaults to `5000`).
+- `AIRWISE_PORT`: Port for the local development server (Defaults to `5000`).
+- `PORT`: Port assigned by the cloud platform and used by the production Gunicorn start command.
+- `DATABASE_URL`: Optional local database URL; required for production (PostgreSQL recommended).
+- `AIRWISE_SECRET_KEY`: Optional local and required production secret for sessions and CSRF.
+- `AIRWISE_ALERT_AQI_STANDARD=us_epa`: Required to run alert evaluation after confirming
+  the U.S. EPA scale is appropriate for the deployment country.
+- `AIRWISE_ALERT_COOLDOWN_SECONDS`: Optional alert-event cooldown (default 1800 seconds).
 
 ---
 

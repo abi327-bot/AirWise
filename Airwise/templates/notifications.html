@@ -1,0 +1,66 @@
+{% extends "base_account.html" %}
+{% block title %}Notification settings · AirWise{% endblock %}
+{% block content %}
+    <nav class="account-tabs" aria-label="Account sections">
+        <a class="account-tab" href="{{ url_for('accounts.profile') }}">Profile</a>
+        <a class="account-tab active" href="{{ url_for('accounts.notifications') }}">Notification Settings</a>
+    </nav>
+
+    <h1>Notification settings</h1>
+    <p>Control how and when AirWise alerts <strong>{{ current_user.email }}</strong> about air quality changes.</p>
+
+    <form class="account-form" method="post" novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="account-section">
+            <label class="account-checkbox-row" for="{{ form.notifications_enabled.id }}">
+                {{ form.notifications_enabled() }}
+                <span>{{ form.notifications_enabled.label.text }}</span>
+            </label>
+            {% for error in form.notifications_enabled.errors %}<div class="account-errors">{{ error }}</div>{% endfor %}
+
+            <label for="{{ form.alert_frequency.id }}">{{ form.alert_frequency.label.text }}
+                {{ form.alert_frequency() }}
+            </label>
+            {% for error in form.alert_frequency.errors %}<div class="account-errors">{{ error }}</div>{% endfor %}
+
+            <label class="account-checkbox-row" for="{{ form.notify_on_improvement.id }}">
+                {{ form.notify_on_improvement() }}
+                <span>{{ form.notify_on_improvement.label.text }}</span>
+            </label>
+            {% for error in form.notify_on_improvement.errors %}<div class="account-errors">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="account-section">
+            <h2>Browser Permission</h2>
+            <div class="permission-status-row">
+                <div>
+                    <span class="permission-label">Current status:</span>
+                    <span id="browserPermissionStatus" class="permission-pill permission-default">Checking…</span>
+                </div>
+                <div class="permission-actions">
+                    <button type="button" id="enableBrowserNotificationsBtn" class="btn-secondary-sage">
+                        Enable Browser Notifications
+                    </button>
+                    <button type="button" id="sendTestNotificationBtn" class="btn-secondary-sage">
+                        Send Test Notification
+                    </button>
+                </div>
+            </div>
+            <div id="browserPermissionFeedback" class="account-form-note" role="status" aria-live="polite"></div>
+        </div>
+
+        {{ form.submit(class_="search-submit-btn") }}
+    </form>
+
+    <div class="account-section" style="margin-top: 18px;">
+        <h2>Recent Alert History</h2>
+        <div id="alertHistoryList" class="alert-history-list">Loading recent alerts…</div>
+    </div>
+
+    <div class="account-footer"><a href="/">Return to dashboard</a></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='notifications.js') }}"></script>
+{% endblock %}

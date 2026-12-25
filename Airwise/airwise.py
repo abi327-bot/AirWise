@@ -6,11 +6,12 @@ all live metrics, forecasts, graphs, and advice are 100% synchronized with the w
 """
 
 import os
+import threading
 import tkinter as tk
 from tkinter import ttk
 
 # Import the master unified state coordinator from airwise_core
-from airwise_core import get_airwise_state, DEFAULT_CITY
+from airwise_core import CITY_COORDINATES, get_airwise_state, search_locations, DEFAULT_CITY
 
 # ==========================================
 # 1. TKINTER INITIALIZATION & STYLING
@@ -50,19 +51,15 @@ search_frame.pack(padx=16, pady=4, fill="x")
 
 tk.Label(search_frame, text="📍 City / Location:", font=("Helvetica", 10, "bold"), bg="#f6f8f6", fg="#173224").pack(side="left", padx=(0, 6))
 
-city_entry = tk.Entry(
-    search_frame, 
-    font=("Helvetica", 10), 
-    width=24, 
-    relief="solid", 
-    bd=1,
-    highlightthickness=1,
-    highlightbackground="#dee8e1",
-    bg="#ffffff",
-    fg="#14241b"
+preset_cities = list(dict.fromkeys(display for _, _, display in CITY_COORDINATES.values()))
+city_entry = ttk.Combobox(
+    search_frame,
+    font=("Helvetica", 10),
+    width=26,
+    values=preset_cities,
 )
 city_entry.insert(0, DEFAULT_CITY)
-city_entry.pack(side="left", padx=(0, 8), ipady=4)
+city_entry.pack(side="left", padx=(0, 8), ipady=3)
 
 refresh_btn = tk.Button(
     search_frame, text="🔄 Synchronize Data", font=("Helvetica", 9, "bold"),
@@ -371,15 +368,60 @@ def update_gui(state):
         tk.Label(w_card, text=f"Estimated: {win['aqi_estimate']}", font=("Helvetica", 9, "bold"), bg="#ffffff", fg="#244937").pack(anchor="w", padx=12)
         tk.Label(w_card, text=win["details"], font=("Helvetica", 9), bg="#ffffff", fg="#576d61", wraplength=660, justify="left").pack(anchor="w", padx=12, pady=(2, 8))
 
+_search_after_id = None
+
+
+def _fetch_suggestions_async(query):
+    results = search_locations(query, limit=6)
+    labels = [r["label"] for r in results if r.get("label")]
+    if labels:
+        root.after(0, lambda: city_entry.configure(values=labels))
+
+
+def on_city_keyrelease(event):
+    global _search_after_id
+    if event.keysym in ("Return", "Up", "Down", "Left", "Right", "Escape", "Tab"):
+        return
+    if _search_after_id is not None:
+        root.after_cancel(_search_after_id)
+    query = city_entry.get().strip()
+    if len(query) < 2:
+        return
+    _search_after_id = root.after(
+        300,
+        lambda q=query: threading.Thread(target=_fetch_suggestions_async, args=(q,), daemon=True).start(),
+    )
+
+
 def on_refresh_clicked():
     city = city_entry.get().strip()
     status_indicator.config(text="🔄 Synchronizing...", bg="#fbf3e6", fg="#825316")
-    root.update_idletasks()
-    state = get_airwise_state(city, force_refresh=True)
+    refresh_btn.config(state="disabled")
+
+    def _worker():
+        try:
+            state = get_airwise_state(city, force_refresh=True)
+            root.after(0, lambda: _finish_refresh(state))
+        except Exception as err:
+            root.after(0, lambda e=err: _handle_refresh_error(e))
+
+    threading.Thread(target=_worker, daemon=True).start()
+
+
+def _finish_refresh(state):
     update_gui(state)
+    refresh_btn.config(state="normal")
+
+
+def _handle_refresh_error(err):
+    status_indicator.config(text=f"⚠️ Sync failed ({err.__class__.__name__})", bg="#fae8e8", fg="#912727")
+    refresh_btn.config(state="normal")
+
 
 refresh_btn.config(command=on_refresh_clicked)
 city_entry.bind("<Return>", lambda e: on_refresh_clicked())
+city_entry.bind("<KeyRelease>", on_city_keyrelease)
+city_entry.bind("<<ComboboxSelected>>", lambda e: on_refresh_clicked())
 
 # ==========================================
 # 4. INITIAL LAUNCH

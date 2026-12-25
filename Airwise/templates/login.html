@@ -1,0 +1,19 @@
+{% extends "base_account.html" %}
+{% block title %}Sign in · AirWise{% endblock %}
+{% block content %}
+    <h1>Sign in</h1>
+    <p>Access your saved AirWise preferences.</p>
+    <form class="account-form" method="post">
+        {{ form.hidden_tag() }}
+        <label for="{{ form.email.id }}">{{ form.email.label.text }}
+            {{ form.email() }}
+        </label>
+        {% for error in form.email.errors %}<div class="account-errors">{{ error }}</div>{% endfor %}
+        <label for="{{ form.password.id }}">{{ form.password.label.text }}
+            {{ form.password() }}
+        </label>
+        {% for error in form.password.errors %}<div class="account-errors">{{ error }}</div>{% endfor %}
+        {{ form.submit(class_="search-submit-btn") }}
+    </form>
+    <div class="account-footer">New to AirWise? <a href="{{ url_for('accounts.register') }}">Create an account</a></div>
+{% endblock %}
